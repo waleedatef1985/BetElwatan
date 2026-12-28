@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 28-12 فاصل الآلاف</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 28-12 يوم الشغل</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 28-12 فاصل الآلاف</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 28-12 يوم الشغل</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -474,7 +474,7 @@ body.inrec .band{display:none}
 
 <!-- ========== المتابعة ========== -->
 <div class="panel" id="v-stats" hidden>
-  <div class="head"><h2>المتابعة</h2><div class="row sp"><button type="button" class="sec" id="tReload">تحديث</button><details class="tsel" id="tTypeDd"><summary id="tTypesSum">نوع الطلب: الكل</summary><div class="tsl" id="tTypesList"></div></details><button type="button" class="acc" id="tExport">تنزيل Excel (A3)</button><select id="tWork" aria-label="أنهي حجوزات في التقارير"><option value="all">الفترة: كل الشغل اللي اتعمل</option><option value="1">شغل النهارده بس</option><option value="7">شغل آخر 7 أيام</option><option value="30">شغل آخر 30 يوم</option><option value="any">كل الحجوزات (حتى الفاضية)</option></select><button type="button" class="sec" id="tSumX">تقرير مجمع Excel</button><button type="button" class="sec" id="tSumP">تقرير مجمع PDF</button></div></div>
+  <div class="head"><h2>المتابعة</h2><div class="row sp"><button type="button" class="sec" id="tReload">تحديث</button><details class="tsel" id="tTypeDd"><summary id="tTypesSum">نوع الطلب: الكل</summary><div class="tsl" id="tTypesList"></div></details><button type="button" class="acc" id="tExport">تنزيل Excel (A3)</button><select id="tWork" aria-label="أنهي حجوزات في التقارير"><option value="all">الفترة: كل الشغل اللي اتعمل</option><option value="1">شغل النهارده بس</option><option value="7">شغل آخر 7 أيام</option><option value="30">شغل آخر 30 يوم</option><option value="any">كل الحجوزات (حتى الفاضية)</option></select><label class="tdr">يوم الشغل — من<input type="date" id="tFrom"></label><label class="tdr">لحد يوم<input type="date" id="tTo"></label><button type="button" class="sec" id="tDClr" title="شيل التاريخ" hidden>✕</button><button type="button" class="sec" id="tSumX">تقرير مجمع Excel</button><button type="button" class="sec" id="tSumP">تقرير مجمع PDF</button></div></div>
   <div class="tiles" id="tTiles"></div>
   <div class="card"><h3 style="font-size:18px;margin-bottom:10px">نوع الطلب</h3><div id="tTypes"></div></div>
   <div class="card"><h3 style="font-size:18px;margin-bottom:10px">شغل المستخدمين</h3><div class="tbl"><table><thead><tr><th>المستخدم</th><th>حجوزات عدّلها</th><th>النهارده</th><th>آخر تعديل</th></tr></thead><tbody id="tUsers"></tbody></table></div></div>
@@ -1614,6 +1614,10 @@ $('#rNext').addEventListener('click', () => step(1));
 addEventListener('beforeunload', e => { if (view === 'rec' && rec && Object.keys(changes().patch).length) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ---------- المتابعة ---------- */
+{ const st = document.createElement('style'); st.textContent = '.tdr{display:inline-flex;flex-direction:column;font-size:12px;color:#667085;gap:2px}.tdr input{min-height:34px;padding:2px 6px}'; document.head.appendChild(st); }
+const tDSync = () => { const on = !!tRange(); $('#tDClr').hidden = !on; $('#tWork').disabled = on; $('#tWork').title = on ? 'التاريخ المحدد هو اللي شغّال — دوس ✕ عشان ترجع للفترة' : ''; };
+['#tFrom', '#tTo'].forEach(id => $(id).addEventListener('change', tDSync));
+$('#tDClr').addEventListener('click', () => { $('#tFrom').value = ''; $('#tTo').value = ''; tDSync(); });
 async function loadStats(){
   $('#tTiles').innerHTML = '<span class="mute">بيحمّل…</span>';
   const { data: s, error } = await sb.rpc('bk_stats');
@@ -1887,16 +1891,20 @@ const typeFilter = s => q => {
 const typesTitle = s => !s.length ? 'كل الأنواع' : s.map(t => t === '__none' ? 'لسه ما اتحددش' : t).join(' + ');
 const tOrd = k => !k ? 999 : (TYPES.indexOf(k) + 1 || 500);
 /* الشغل اللي اتعمل = حجز حد عدّله أو ضافه من الموقع (مش الصفوف اللي لسه زي ما اتستوردت) */
+/* لو اتحدد يوم شغل (من/لحد) بيغلب على اختيار «الفترة» */
+const tRange = () => { const f = $('#tFrom').value, t = $('#tTo').value || f; return f || t ? { f: f || t, t } : null; };
 function workFilter(){
+  const rg = tRange();
+  if (rg) return q => q.gte('updated_at', rg.f + 'T00:00:00+02:00').lt('updated_at', nextDay(rg.t) + 'T00:00:00+02:00');
   const w = $('#tWork').value;
   if (w === 'any') return q => q;
   if (w === 'all') return q => q.not('updated_at', 'is', null);
   const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (+w - 1));
   return q => q.gte('updated_at', d.toISOString());
 }
-const workTitle = () => ({ all: 'الشغل اللي اتعمل', '1': 'شغل النهارده', '7': 'شغل آخر 7 أيام', '30': 'شغل آخر 30 يوم', any: 'كل الحجوزات' })[$('#tWork').value];
+const workTitle = () => tRange() ? (({ f, t }) => f === t ? 'شغل يوم ' + dateTxt(f) : `شغل من ${dateTxt(f)} لحد ${dateTxt(t)}`)(tRange()) : ({ all: 'الشغل اللي اتعمل', '1': 'شغل النهارده', '7': 'شغل آخر 7 أيام', '30': 'شغل آخر 30 يوم', any: 'كل الحجوزات' })[$('#tWork').value];
 async function getTypedRows(btn, work){
-  const s = selTypes(), l0 = btn.textContent, tf = typeFilter(s), wf = work === 'a3' ? ($('#tWork').value === 'all' ? (q => q) : workFilter()) : work ? workFilter() : (q => q);
+  const s = selTypes(), l0 = btn.textContent, tf = typeFilter(s), wf = work === 'a3' ? ($('#tWork').value === 'all' && !tRange() ? (q => q) : workFilter()) : work ? workFilter() : (q => q);
   let rows = await fetchRows(q => wf(tf(q)), btn, l0);
   rows = rows.slice().sort((a, b) => tOrd(a.request_type) - tOrd(b.request_type) || a.row_no - b.row_no);
   return { rows, s };
@@ -1905,7 +1913,7 @@ $('#tExport').addEventListener('click', async () => {
   const btn = $('#tExport'); btn.disabled = true;
   try {
     const { rows, s } = await getTypedRows(btn, 'a3');
-    const wv = $('#tWork').value, wt = wv === 'all' ? '' : ' — ' + workTitle();
+    const wv = $('#tWork').value, wt = wv === 'all' && !tRange() ? '' : ' — ' + workTitle();
     if (!rows.length) { toast('مفيش حجوزات بالأنواع والفترة دي'); return; }
     await exportExcel(rows, (s.length ? 'نوع الطلب: ' + typesTitle(s) : 'الملف كامل') + wt + ' — ' + todayTxt(), (s.length === 1 ? typesTitle(s) : s.length ? 'أنواع مختارة' : 'الملف الاساسى') + ' ' + fileDate(), 'A3');
     toast('اتنزّل الملف — ' + fmtInt(rows.length) + ' حجز');
