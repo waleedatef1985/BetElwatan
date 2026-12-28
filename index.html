@@ -1391,7 +1391,7 @@ function dmyToIso(raw){
 const DATE_IN = 'type="text" inputmode="numeric" placeholder="يوم/شهر/سنة" class="dtin" maxlength="10"';
 const inputVal = (c, v) => v == null ? '' : c.t === 'date' ? isoToDmy(v) : c.t === 'num' && c.k !== 'area' && !isNaN(Number(v)) ? Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : String(v);   // الكسور الأطول (زي 21,374.5725) بتفضل زي ما هي ومابتتقرّبش
 /* المبالغ في خانات الحجز بعلامتين عشريتين (39,312.00) — بتتظبط لما تخرج من الخانة */
-document.addEventListener('focusout', e => { const el = e.target; if (!el?.id?.startsWith?.('f_') || el.inputMode !== 'decimal' || el.dataset.k === 'area') return; let raw = String(el.value || '').replace(/[,\s]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); if (/^\d{1,3}(\.\d{3})+$/.test(raw)) raw = raw.replace(/\./g, ''); if (raw === '' || isNaN(Number(raw))) return; const v = fmt(Number(raw)); if (v !== el.value) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } });
+document.addEventListener('focusout', e => { const el = e.target; if (!el?.id?.startsWith?.('f_') || el.inputMode !== 'decimal' || el.dataset.k === 'area') return; let raw = String(el.value || '').replace(/[,\s]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); if (/^\d{1,3}(\.\d{3})+$/.test(raw)) raw = raw.replace(/\./g, ''); if (raw === '' || isNaN(Number(raw))) return; const v = Number(raw).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }); if (v !== el.value) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } });
 function fieldHtml(c){
   const v = rec[c.k], id = 'f_' + c.k, cls = 'f' + (c.wide ? ' wide' : '');
   if (c.g === 2 && !g2Edit()) {
