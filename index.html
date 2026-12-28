@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 28-12 من غير .00</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 28-12 أرقام موحدة</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 28-12 من غير .00</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 28-12 أرقام موحدة</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -691,7 +691,20 @@ const XA3 = (() => {
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = n => n == null || n === '' ? '' : Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = n => n == null || n === '' ? '' : Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+/* شكل الأرقام في الإكسل: الرقم الصحيح من غير .00، واللي فيه كسور برقمين عشريين */
+const NFV = v => Number.isInteger(Math.round(Number(v) * 100) / 100) ? '#,##0' : '#,##0.00';
+function nfFixWb(wb){
+  for (const nm of wb.SheetNames) {
+    const ws = wb.Sheets[nm], frac = {};
+    for (const a of Object.keys(ws)) { if (a[0] === '!') continue; const c = ws[a]; if (c && c.t === 'n' && !c.f && typeof c.v === 'number' && NFV(c.v) === '#,##0.00') frac[a.replace(/\d+$/, '')] = 1; }
+    for (const a of Object.keys(ws)) {
+      if (a[0] === '!') continue; const c = ws[a];
+      if (!c || !c.s || c.s.numFmt !== '#,##0.00') continue;
+      c.s = { ...c.s, numFmt: c.f ? (frac[a.replace(/\d+$/, '')] ? '#,##0.00' : '#,##0') : typeof c.v === 'number' ? NFV(c.v) : '#,##0' };
+    }
+  }
+}
 const fmtN0 = n => Number(n || 0).toLocaleString('en-US');
 const fmtInt = n => Number(n || 0).toLocaleString('ar-EG');
 /* نفس دالة bk_norm في قاعدة البيانات: توحيد الألف والياء والتاء المربوطة والأرقام */
@@ -1133,14 +1146,15 @@ async function buildReplyForm(kind, d){
     set(51, 'G', d.name || '');
   }
   /* كل المبالغ والإجماليات برقمين عشريين */
+  const fxAny = [...L.rows].some(row => Object.values(row.cells).some(cl => typeof cl[0] === 'number' && NFV(cl[0]) === '#,##0.00'));
   for (const row of L.rows) for (const [col, cell] of Object.entries(row.cells)) {
     const v = cell[0], isAmt = (['sec2', 'sec3'].includes(row.region) && col === 'C') || (row.region === 'rej' && col === 'G' && typeof v === 'number') || (typeof v === 'string' && /^=/.test(v)) || (row.r === L.map[16] && col === 'F');
-    if (isAmt) cell[1] = { ...(cell[1] || {}), nf: '#,##0.00' };
+    if (isAmt) cell[1] = { ...(cell[1] || {}), nf: typeof v === 'number' ? NFV(v) : fxAny ? '#,##0.00' : '#,##0' };
   }
   /* جملة واضحة قبل الإقرار: تم تحويل المبالغ بمجموع ( … ) الى كود حجز ( … ) */
   {
     const total = [...lines2, ...lines3].reduce((s, l) => s + (fxNum(l.amount) || 0), 0) + (kind === 'inst' ? (fxNum(d.p10Extra) || 0) + rej.reduce((s, x) => s + (fxNum(x.amount) || 0), 0) : 0);
-    const fmtN = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtN = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     const row = L.rows.find(x => x.r === L.map[FI_LIKE(kind) ? 37 : 47]);
     if (row) {
       const st = { f: { b: 1, sz: 14 }, bg: 'FFF2B3', bd: { l: 'medium', r: 'medium', t: 'medium', b: 'medium' }, a: { h: 'center', v: 'center', w: 1 } };
@@ -1724,7 +1738,7 @@ async function exportExcel(rows, title, name, paper){
     const FSHEET = 'الي بوابة الاستثمار', fwb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(fwb, fs, FSHEET);
     fwb.Workbook = { Views: [{ RTL: true }] };
-    const fbuf = XLSX.write(fwb, { type: 'array', bookType: 'xlsx', compression: false });
+    nfFixWb(fwb); const fbuf = XLSX.write(fwb, { type: 'array', bookType: 'xlsx', compression: false });
     const fblob = await XA3.make(fbuf, { sheetName: FSHEET, titleRows: 2, freezeRows: 2, paper: paper === 'A4' ? 9 : 8, footer: '&Cصفحة &P من &N' });
     download(fblob, name + '.xlsx');
     return;
@@ -1815,7 +1829,7 @@ async function exportExcel(rows, title, name, paper){
   XLSX.utils.book_append_sheet(wb, ws, SHEET);
   XLSX.utils.book_append_sheet(wb, ws2, SUM);
   wb.Workbook = { Views: [{ RTL: true }] };
-  const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx', compression: false });
+  nfFixWb(wb); const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx', compression: false });
   /* الورق بالعرض، العرض كله في صفحة واحدة، والعناوين بتتكرر في كل صفحة */
   const blob = await XA3.make(buf, { sheetName: SHEET, titleRows: 3, freezeRows: 3, paper: paper === 'A4' ? 9 : 8, footer: '&Cصفحة &P من &N' });
   download(blob, name + '.xlsx');
@@ -1987,7 +2001,7 @@ $('#tSumX').addEventListener('click', async () => {
     ws['!rows'] = [{ hpt: 36 }, { hpt: 26 }];
     ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 1, c: 0 }, e: { r: Math.max(1, last - 1), c: NC - 1 } }) };
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'تقرير مجمع'); wb.Workbook = { Views: [{ RTL: true }] };
-    const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx', compression: false });
+    nfFixWb(wb); const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx', compression: false });
     const blob = await XA3.make(buf, { sheetName: 'تقرير مجمع', titleRows: 2, freezeRows: 2, paper: 9, orient: 'portrait', footer: '&Cصفحة &P من &N' });
     download(blob, 'تقرير مجمع ' + (s.length === 1 ? typesTitle(s) + ' ' : '') + fileDate() + '.xlsx');
     toast('اتنزّل التقرير — ' + fmtInt(rows.length) + ' حجز');
@@ -2627,7 +2641,7 @@ async function markOpened(m){
   if (mCur?.id === m.id && $('#mOpened')) $('#mOpened').textContent = `اتفتحت أول مرة: ${when(m.opened_at)}${who(m.opened_by) ? ' — ' + who(m.opened_by) : ''}`;
 }
 const fmCls = s => s === 'مطابق' ? 'fm-ok' : s === 'مختلف' ? 'fm-bad' : 'fm-miss';
-const money = n => n == null || n === '' ? '—' : Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = n => n == null || n === '' ? '—' : Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 /* استمارة «بيان بالمبالغ المحولة» المقروءة من المرفق + مطابقة الإجمالي بالمبلغ المحول في الحجز */
 async function renderForm(m){
   const f = m.form; if (!f) return;
@@ -3267,7 +3281,7 @@ $('#bkX').addEventListener('click', async () => {
   ws['!cols'] = [{ wch: 12 }, { wch: 13 }, { wch: 32 }, { wch: 30 }, { wch: 16 }, { wch: 13 }, { wch: 50 }, { wch: 14 }];
   ws['!autofilter'] = { ref: `A2:H${last}` };
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'الحوالات'); wb.Workbook = { Views: [{ RTL: true }] };
-  const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx', compression: false });
+  nfFixWb(wb); const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx', compression: false });
   const blob = await XA3.make(buf, { sheetName: 'الحوالات', titleRows: 2, freezeRows: 2, paper: 9, footer: '&Cصفحة &P من &N' });
   download(blob, 'كشف حوالات ' + fileDate() + '.xlsx');
 });
