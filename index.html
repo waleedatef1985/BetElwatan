@@ -1511,7 +1511,7 @@ function updateDirty(){
   $('#rUndo').disabled = !n && !bad.length;
   /* المبلغ الزائد بيتحسب وانت بتكتب */
   const t = readField(COLS[0]).v, d = readField(COLS[1]).v;
-  const calc = $('#f_extra_amount'); if (calc) calc.textContent = (typeof t === 'number' && typeof d === 'number') ? fmt(t - d) : '';
+  const calc = $('#f_extra_amount'); if (calc) calc.textContent = (typeof t === 'number' && typeof d === 'number') ? (Math.round((t - d) * 10000) / 10000).toLocaleString('en-US', { maximumFractionDigits: 4 }) : '';
   if (bad.length) stateLine(bad.join(' · '), 'dirty');
   else if (n) stateLine(`فيه ${fmtInt(n)} تغيير ما اتحفظش`, 'dirty');
   else stateLine();
