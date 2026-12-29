@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 صباح الخير 2</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 واتساب</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -236,7 +236,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 صباح الخير 2</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 واتساب</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -331,6 +331,7 @@ body.inrec .band{display:none}
       <button type="button" class="sec" id="rUndo" disabled>إلغاء</button>
       <button type="button" class="sec" id="rBkReply" title="يفتح «جهّز الرد» على آخر إيميل بعته الحاجز، ومنه تبعت الإيميلات">✉ جهّز الرد</button>
       <button type="button" class="sec" id="rBkHist" title="مين عدّل إيه في الحجز ده وإمتى">🕓 السجل</button>
+      <button type="button" class="sec" id="rBkWa" title="يفتح واتساب برسالة فيها ملخص الحجز، وانت تختار تبعتها لمين">📤 واتساب</button>
       <button type="button" class="sec" id="rBkPdf" title="الطلب اللي الحاجز بعته + صفحة التحويلات بتاعته من كشوف البنك، في ملف PDF واحد">🖨 PDF الطلب والتحويلات</button>
       <button type="button" class="sec rdel" id="rDel" hidden>🗑 مسح الحجز</button>
       <button type="button" class="sec" id="rPrev">السابق</button><button type="button" class="sec" id="rNext">التالي</button>
@@ -2926,6 +2927,21 @@ function confetti(){
 function setDark(on){ document.documentElement.classList.toggle('dark', on); lsSet('dark', on ? '1' : '0'); const b = $('#darkTgl'); if (b) b.textContent = on ? '☀️ الوضع العادي' : '🌙 الوضع الليلي'; }
 setDark(lsGet('dark') === '1');
 $('#darkTgl').addEventListener('click', () => { setDark(!document.documentElement.classList.contains('dark')); meMenu(false); });
+/* ===================== مشاركة ملخص الحجز على واتساب ===================== */
+$('#rBkWa').addEventListener('click', () => {
+  if (!rec) return;
+  const b = rec, L = [];
+  const add = (k, v) => { if (v != null && String(v).trim() !== '') L.push(`${k}: ${v}`); };
+  L.push('*مشروع بيت الوطن — ملخص حجز*');
+  add('الاسم', b.citizen); add('الرقم القومى', b.national_id); add('كود الحجز', String(b.booking_code || '').split('/')[0]);
+  add('نوع الطلب', b.request_type);
+  if (b.transferred_amount != null) add('المبلغ المحول', fmt(b.transferred_amount));
+  const ta = toAmounts(b).filter(v => v != null); if (ta.length) add('المحول له', fmt(ta.reduce((s, v) => s + v, 0)));
+  const ops = OPK.map((k, i) => b[k] ? `${b[k]}${b[TDK[i]] ? ' (' + dateTxt(b[TDK[i]]) + ')' : ''}` : '').filter(Boolean); if (ops.length) add('أرقام العمليات', ops.join('، '));
+  const tc = Array.from({ length: 10 }, (_, i) => b['to_booking_code' + (i ? '_' + (i + 1) : '')]).filter(Boolean); if (tc.length) add('كود المحول له', tc.join('، '));
+  if (b.outgoing_no) add('رقم الصادر', b.outgoing_no + (b.outgoing_date ? ' بتاريخ ' + dateTxt(b.outgoing_date) : ''));
+  window.open('https://wa.me/?text=' + encodeURIComponent(L.join('\n')), '_blank', 'noopener');
+});
 /* ===================== سجل الحجز ===================== */
 const HIST_LBL = Object.fromEntries([...COLS.map(c => [c.k, String(c.h || c.k).trim()]),
   ['citizen', 'اسم الحاجز'], ['national_id', 'الرقم القومى'], ['email', 'الإيميل'], ['phone', 'الهاتف'], ['booking_code', 'كود الحجز'], ['status', 'الحالة'], ['note', 'ملاحظات'], ['notes', 'ملاحظات']]);
