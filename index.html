@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 واتساب</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 مراجعة قبل الحفظ</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -150,6 +150,10 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 .md-t{background:#ffffff1a;border-radius:12px;padding:10px 12px;display:grid;gap:4px}
 .md-t span{font-size:12px;opacity:.85}.md-t b{font-size:24px;font-weight:800;line-height:1.1}
 .md-t small{font-size:12px;opacity:.85}
+.md-late{background:#b42318;color:#fff;border:0;border-radius:8px;min-height:28px;padding:2px 10px;font-size:12px;font-weight:700;justify-self:start;margin-top:2px}
+.mitem.late{box-shadow:inset -4px 0 0 #d92d20;background:#fff6f5}
+html.dark .mitem.late{background:#2e1916}
+.latechip{border-radius:99px;padding:0 8px;font-size:12px;font-weight:700;background:#d92d20;color:#fff}
 .md-bar{height:7px;border-radius:99px;background:#ffffff33;overflow:hidden}.md-bar i{display:block;height:100%;background:#f2c200;border-radius:99px;transition:width .6s}
 .md-bar.done i{background:#7ee07e}
 .md-board{background:#ffffff14;border-radius:12px;padding:10px 12px;display:grid;gap:6px}
@@ -236,7 +240,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 واتساب</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 مراجعة قبل الحفظ</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -534,7 +538,7 @@ body.inrec .band{display:none}
   <div class="mbox">
     <select id="mBoxSel" aria-label="الإيميل"><option value="0">كل الإيميلات</option></select>
     <input type="search" id="mQ" placeholder="دوّر بالاسم أو الإيميل أو الموضوع أو الرقم القومي" autocomplete="off" aria-label="بحث في البريد">
-    <select id="mOpen" aria-label="الحالة"><option value="">كل الرسايل</option><option value="no">ما اتفتحتش</option><option value="yes">اتفتحت</option><option value="norep">ما اترد عليهاش</option><option value="rep">اترد عليها</option></select>
+    <select id="mOpen" aria-label="الحالة"><option value="">كل الرسايل</option><option value="no">ما اتفتحتش</option><option value="yes">اتفتحت</option><option value="norep">ما اترد عليهاش</option><option value="late">⏰ عدّى عليها 3 أيام من غير رد</option><option value="rep">اترد عليها</option></select>
     <select id="mFolder" aria-label="الفولدر" hidden></select>
     <select id="mForm" aria-label="الاستمارة"><option value="">الاستمارة: الكل</option><option value="any">فيها استمارة</option><option>مطابق</option><option>مختلف</option><option>الحجز مش موجود</option><option>الإجمالي مش مقروء</option></select>
   </div>
@@ -1740,9 +1744,30 @@ document.addEventListener('input', e => {
   const d = v.replace(/\D/g, '').slice(0, 8);
   el.value = d.length > 6 ? `${d.slice(0, 4)}/${d.slice(4, 6)}/${d.slice(6)}` : d.length > 4 ? `${d.slice(0, 4)}/${d.slice(4)}` : d;   // سنة/شهر/يوم
 });
+/* مراجعة قبل الحفظ: مبالغ المحول له أكبر من المحول، أو رقم عملية مش في كشوف البنك */
+async function preSaveCheck(patch){
+  const m = { ...(rec || {}), ...patch }, warn = [];
+  const toKeys = Array.from({ length: 10 }, (_, i) => 'to_amount' + (i ? '_' + (i + 1) : ''));
+  if (toKeys.some(k => k in patch) || 'transferred_amount' in patch) {
+    const ta = toAmounts(m).filter(v => v != null), sum = ta.reduce((s, v) => s + v, 0), tr = Number(m.transferred_amount);
+    if (ta.length && !isNaN(tr) && m.transferred_amount != null && sum > tr + 0.5) warn.push(`مجموع <b>المبلغ المحول له</b> (<b class="ltr">${fmt(sum)}</b>) أكبر من <b>المبلغ المحول</b> (<b class="ltr">${fmt(tr)}</b>) بـ <b class="ltr">${fmt(Math.round((sum - tr) * 100) / 100)}</b>.`);
+  }
+  const ops = OPK.filter(k => k in patch && patch[k]).map(k => ({ k, op: bankSan(patch[k]) })).filter(x => x.op);
+  if (ops.length) {
+    try {
+      const rows = await bankFind({ ops: ops.map(x => x.op) }, false), have = new Set(rows.map(r => String(r.op_no)));
+      const miss = ops.filter(x => !have.has(String(x.op)));
+      if (miss.length) warn.push(`${miss.length === 1 ? 'رقم العملية' : 'أرقام العمليات'} ${miss.map(x => `<b dir="ltr">${esc(patch[x.k])}</b>`).join('، ')} مش ${miss.length === 1 ? 'موجود' : 'موجودة'} في كشوف البنك.`);
+    } catch (e) {}
+  }
+  if (!warn.length) return true;
+  const r = await ask('⚠️ راجع قبل الحفظ', `<div style="background:#fffaeb;border:1px solid #fedf89;color:#7a4b00;border-radius:8px;padding:8px 12px"><ul style="margin:0;padding-inline-start:18px">${warn.map(w => `<li>${w}</li>`).join('')}</ul></div><p class="mute" style="margin:8px 0 0">لو متأكد إن البيانات صح، احفظ عادي.</p>`, [{ t: 'رجوع أراجع', v: 'no' }, { t: 'احفظ برده', v: 'go', cls: 'sec' }]);
+  return r === 'go';
+}
 async function save(){
   const { patch, bad } = changes();
   if (bad.length || !Object.keys(patch).length) return !bad.length;
+  if (!(await preSaveCheck(patch))) return false;
   $('#rSave').disabled = true; stateLine('بيحفظ…');
   let data, error;
   if (!rec.id) {
@@ -2866,7 +2891,7 @@ document.querySelectorAll('table.mcard').forEach(tbl => { mcLabel(tbl); new Muta
 document.querySelector('nav.tabs')?.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); });
 
 /* ===================== صباح الخير + تحدي الفريق ===================== */
-const GOAL_DAY = 5, GOAL_WEEK = 45;
+const GOAL_DAY = 5, GOAL_WEEK = 45, LATE_DAYS = 3;
 let mdPrev = null, mdT = null;
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -2886,7 +2911,7 @@ async function myDay(afterSave){
   <div class="md-tiles">
     <div class="md-t"><span>عدّلت النهارده</span><b>${d.today || 0} <small>/ ${GOAL_DAY}</small></b><div class="md-bar${(d.today || 0) >= GOAL_DAY ? ' done' : ''}"><i style="width:${pct(d.today || 0, GOAL_DAY)}%"></i></div></div>
     <div class="md-t"><span>الأسبوع ده</span><b>${d.week || 0} <small>/ ${GOAL_WEEK}</small></b><div class="md-bar${(d.week || 0) >= GOAL_WEEK ? ' done' : ''}"><i style="width:${pct(d.week || 0, GOAL_WEEK)}%"></i></div></div>
-    <div class="md-t"><span>إيميلات ما اترد عليها</span><b>${(d.unreplied || 0).toLocaleString('en-US')}</b><small>${d.oldest ? 'أقدم واحد مستني من ' + agoTxt(d.oldest) : 'مفيش حاجة مستنية 👌'}</small></div>
+    <div class="md-t"><span>إيميلات ما اترد عليها</span><b>${(d.unreplied || 0).toLocaleString('en-US')}</b><small>${d.oldest ? 'أقدم واحد مستني من ' + agoTxt(d.oldest) : 'مفيش حاجة مستنية 👌'}</small>${d.late ? `<button type="button" class="md-late" id="mdLate">⏰ ${d.late} ${d.late === 1 ? 'إيميل عدّى عليه' : d.late === 2 ? 'إيميلين عدّى عليهم' : 'إيميلات عدّى عليها'} 3 أيام ←</button>` : ''}</div>
     ${mine >= 0 ? `<div class="md-t"><span>ترتيبك الأسبوع ده</span><b>${medal(mine)}</b><small>من ${(d.board || []).length} في الفريق</small></div>` : ''}
   </div>
   ${board.length > 1 ? `<div class="md-board"><h4>🏆 تحدي الفريق <span>الأسبوع بيبدأ الأحد · الهدف ${GOAL_DAY} في اليوم و${GOAL_WEEK} في الأسبوع</span></h4>
@@ -2909,6 +2934,7 @@ function mdTick(){ const c = $('#mdClock'); if (!c) return; const n = new Date()
   const tm = n.toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
   c.innerHTML = `<span>📅 ${esc(day)} <b class="ltr">${dt}</b></span><span>🕐 <b>${esc(tm)}</b></span>`; }
 setInterval(mdTick, 1000);
+document.addEventListener('click', e => { if (e.target.id === 'mdLate') { document.querySelector('[data-tab="mail"]')?.click(); setTimeout(() => { const s = $('#mOpen'); if (s) { if (mDir !== 'in') document.querySelector('.mfold button[data-dir="in"]')?.click(); s.value = 'late'; s.dispatchEvent(new Event('change', { bubbles: true })); } }, 300); } });
 document.addEventListener('click', e => { if (e.target.id === 'mdMin') { const m = lsGet('mdMin') !== '1'; lsSet('mdMin', m ? '1' : '0'); $('#myDay').classList.toggle('min', m); e.target.textContent = m ? 'وسّع' : 'صغّر'; } });
 function confetti(){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -3020,7 +3046,7 @@ async function loadMail(quiet){
 }
 $('#mBoxSel').addEventListener('change', () => { mBox = +$('#mBoxSel').value; $('#mFolder').value = ''; loadMail(); });
 $('#mFolder').addEventListener('change', () => runMail());
-function setFold(){ document.querySelectorAll('.mfold button').forEach(b => b.setAttribute('aria-selected', b.dataset.dir === mDir)); $('#mOpen').querySelectorAll('option[value=norep],option[value=rep],option[value=no],option[value=yes]').forEach(o => { o.hidden = mDir === 'out'; }); if (mDir === 'out') $('#mOpen').value = ''; $('#mForm').hidden = mDir === 'out'; }
+function setFold(){ document.querySelectorAll('.mfold button').forEach(b => b.setAttribute('aria-selected', b.dataset.dir === mDir)); $('#mOpen').querySelectorAll('option[value=norep],option[value=late],option[value=rep],option[value=no],option[value=yes]').forEach(o => { o.hidden = mDir === 'out'; }); if (mDir === 'out') $('#mOpen').value = ''; $('#mForm').hidden = mDir === 'out'; }
 document.querySelector('.mfold').addEventListener('click', async e => { const b = e.target.closest('button[data-dir]'); if (!b || b.dataset.dir === mDir) return; mDir = b.dataset.dir; setFold(); await fillFolderSel(); runMail(); });
 /* بيتحدث لوحده كل دقيقة وإنت فاتح البريد */
 setInterval(() => { if (view === 'mail' && !document.hidden && document.activeElement?.id !== 'mNote' && document.activeElement?.id !== 'mQ') loadMail(true); }, 60000);
@@ -3036,7 +3062,7 @@ async function runMail(keep, quiet){
   const fd = mBox && mDir === 'in' ? $('#mFolder').value : ''; if (fd) q = q.eq('folder', fd);
   const op = $('#mOpen').value;
   if (op === 'no') q = q.is('opened_at', null); else if (op === 'yes') q = q.not('opened_at', 'is', null);
-  else if (op === 'norep') q = q.is('replied_at', null); else if (op === 'rep') q = q.not('replied_at', 'is', null);
+  else if (op === 'norep') q = q.is('replied_at', null); else if (op === 'late') q = q.is('replied_at', null).lt('received_at', new Date(Date.now() - LATE_DAYS * 864e5).toISOString()); else if (op === 'rep') q = q.not('replied_at', 'is', null);
   const fm = mDir === 'in' ? $('#mForm').value : ''; if (fm === 'any') q = q.not('form_match', 'is', null); else if (fm) q = q.eq('form_match', fm);
   const words = norm($('#mQ').value).replace(/[%*_\\,()"']/g, ' ').split(/\s+/).filter(Boolean);
   for (const w of words) q = q.or(`search_text.ilike.*${w}*,search_to.ilike.*${w}*`);
@@ -3046,12 +3072,12 @@ async function runMail(keep, quiet){
   if (error) { $('#mCount').textContent = 'خطأ: ' + error.message; return; }
   mRows = data; mTotal = count || 0;
   $('#mCount').textContent = `${fmtInt(mTotal)} رسالة ${mDir === 'out' ? 'مرسلة' : 'واردة'}${mBox ? ' — ' + mLabel(mBoxes.find(b => b.id === mBox) || {}) : ''} · ↑↓ للتنقل بين الرسايل`;
-  $('#mList').innerHTML = mRows.map(r => { const out = r.dir === 'out';
-    return `<div class="mitem${out || r.opened_at ? ' seen' : ' new'}${mCur?.id === r.id ? ' on' : ''}" tabindex="0" style="--c:${mColor(r.mailbox_id)}" data-id="${r.id}">
+  $('#mList').innerHTML = mRows.map(r => { const out = r.dir === 'out'; const lateD = !out && !r.replied_at ? Math.floor((Date.now() - new Date(r.received_at)) / 864e5) : 0, late = lateD >= LATE_DAYS;
+    return `<div class="mitem${out || r.opened_at ? ' seen' : ' new'}${late ? ' late' : ''}${mCur?.id === r.id ? ' on' : ''}" tabindex="0" style="--c:${mColor(r.mailbox_id)}" data-id="${r.id}">
     <div class="t"><b>${out ? 'إلى: ' + esc(r.to_name || r.to_email || '—') : esc(r.sender_name || r.sender_email || '—')}</b><span>${esc(when(r.received_at))}</span></div>
     <div class="s">${r.has_attachments ? '📎 ' : ''}${esc(r.subject || '(من غير موضوع)')}</div>
     <div class="p">${esc(r.preview || '')}</div>
-    ${out ? '' : `<div class="chips" style="display:flex;gap:4px;flex-wrap:wrap">${r.replied_at ? '<span class="repchip">اترد عليها ↩</span>' : ''}${r.opened_at ? '<span class="opchip">اتفتحت ✓</span>' : '<span class="opchip no">ما اتفتحتش</span>'}${r.form_match ? `<span class="fmchip ${fmCls(r.form_match)}">استمارة: ${esc(r.form_match)}</span>` : ''}</div>`}</div>`; }).join('')
+    ${out ? '' : `<div class="chips" style="display:flex;gap:4px;flex-wrap:wrap">${late ? `<span class="latechip">⏰ من ${lateD} ${lateD <= 10 ? 'أيام' : 'يوم'} من غير رد</span>` : ''}${r.replied_at ? '<span class="repchip">اترد عليها ↩</span>' : ''}${r.opened_at ? '<span class="opchip">اتفتحت ✓</span>' : '<span class="opchip no">ما اتفتحتش</span>'}${r.form_match ? `<span class="fmchip ${fmCls(r.form_match)}">استمارة: ${esc(r.form_match)}</span>` : ''}</div>`}</div>`; }).join('')
     || '<p class="mute" style="padding:16px;margin:0">مفيش رسايل بالشروط دي.</p>';
   if (quiet) $('#mList').scrollTop = sc;
   const pages = Math.max(1, Math.ceil(mTotal / M_PAGE));
