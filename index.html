@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 المطلوب مدموج</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 خصم الحوالات</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -267,7 +267,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 المطلوب مدموج</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 خصم الحوالات</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -1663,7 +1663,7 @@ function renderRecord(){
   $('#g1').innerHTML = COLS.filter(c => c.g === 1 && !trK.has(c.k)).map(fieldHtml).join('') +
     `<div class="p10box" id="p10Box" hidden></div><div class="trs">${TNK.map((_, i) => `<div class="tob trb" data-m="tr" data-n="${i + 1}"${i + 1 > shown.tr ? ' hidden' : ''}>
       <div class="tobh"><b>التحويل ${i + 1}</b><button type="button" class="opdel" data-mdel="tr:${i + 1}" title="شيل التحويل ده كله" aria-label="شيل التحويل ${i + 1}">×</button></div>
-      <div class="tobb">${plain(TNK[i], 'اسم المحول (طبقًا لكشف البنك)')}${plain(OPK[i], 'رقم العملية')}${plain(TDK[i], 'تاريخ التحويل')}<label class="trbank"><span>المبلغ (من كشف البنك)</span><input type="text" id="trAmt${i}" readonly tabindex="-1" dir="ltr" placeholder="—"></label><label class="trbank"><span>رقم الحساب (من كشف البنك)</span><input type="text" id="trAcc${i}" readonly tabindex="-1" dir="ltr" placeholder="—"></label></div><div class="trinfo" data-trinfo="${i}"></div></div>`).join('')}</div><div class="trtot" id="trTot"></div>
+      <div class="tobb">${plain(TNK[i], 'اسم المحول (طبقًا لكشف البنك)')}${plain(OPK[i], 'رقم العملية')}${plain(TDK[i], 'تاريخ التحويل')}<label class="trbank"><span>المبلغ بعد الخصم (من كشف البنك)</span><input type="text" id="trAmt${i}" readonly tabindex="-1" dir="ltr" placeholder="—"></label><label class="trbank"><span>رقم الحساب (من كشف البنك)</span><input type="text" id="trAcc${i}" readonly tabindex="-1" dir="ltr" placeholder="—"></label></div><div class="trinfo" data-trinfo="${i}"></div></div>`).join('')}</div><div class="trtot" id="trTot"></div>
     <div class="bkpick" id="bkPick"><div class="row" style="justify-content:space-between"><span><b>التحويلات من استمارة المرحلة 11 — علّم ✓ وهتتكتب في التحويلات</b><br><span class="mute" id="bkPickNote" style="font-size:13px"></span></span>
       <span class="row" style="gap:6px"><input type="search" id="bkPickQ" placeholder="أو دوّر في كشوف البنك: كود / حساب / اسم" aria-label="بحث في كشوف البنك" style="min-width:260px"><button type="button" class="sec" id="bkPickGo" style="min-height:36px;padding:4px 12px">دوّر</button><button type="button" class="sec" id="bkPickForm" style="min-height:36px;padding:4px 12px">رجوع للاستمارة</button></span></div>
       <div class="tblwrap" style="max-height:300px;overflow:auto"><table class="ftbl bkt"><thead><tr><th style="width:36px">✓</th><th>التاريخ</th><th>رقم العملية</th><th>المبلغ</th><th>اسم المحول</th><th>رقم الحساب</th><th>كود الحجز</th><th>البنك</th></tr></thead><tbody id="bkPickBody"></tbody></table></div>
@@ -2186,7 +2186,11 @@ function typeSummary(rows){
   const ord = k => k === '' ? 999 : (TYPES.indexOf(k) + 1 || 500);
   return [...m.keys()].sort((a, b) => ord(a) - ord(b)).map(k => { const g = m.get(k); return { k, n: g.length, transferred: sumBy(g, 'transferred_amount'), down: sumBy(g, 'down_payment'), extra: sumBy(g, 'extra_amount'), required: sumBy(g, 'required_amount') }; });
 }
-/* مبلغ كل رقم عملية من كشوف البنك — Map(id الحجز → [مبلغ حوالة 1، مبلغ حوالة 2، …]) */
+/* خصم مصاريف كل حوالة: قبل 2026/06/22 = 5 دولار، ومن 2026/06/22 = 55 دولار */
+const FEE_FROM = '2026/06/22';
+const feeOf = d => { const y = ymdOf(d); return /^\d{4}\/\d{2}\/\d{2}$/.test(y) ? (y < FEE_FROM ? 5 : 55) : 0; };
+const netOf = (amt, d) => amt == null || isNaN(Number(amt)) ? null : Math.round((Number(amt) - feeOf(d)) * 100) / 100;
+/* مبلغ كل رقم عملية (بعد الخصم) من كشوف البنك — Map(id الحجز → [مبلغ حوالة 1، مبلغ حوالة 2، …]) */
 async function opAmountMap(rows, say){
   const ops = [...new Set(rows.flatMap(r => OPK.map(k => bankSan(r[k]))).filter(Boolean))], by = new Map();
   for (let i = 0; i < ops.length; i += 200) {
@@ -2199,7 +2203,7 @@ async function opAmountMap(rows, say){
     }
   }
   const out = new Map();
-  for (const r of rows) out.set(r.id, OPK.map((k, i) => { const op = bankSan(r[k]); if (!op || !by.has(op)) return null; const xs = bankPick(by.get(op), r[TDK[i]], r[TNK[i]]); return xs.length ? Number(xs[0].amount) : null; }));
+  for (const r of rows) out.set(r.id, OPK.map((k, i) => { const op = bankSan(r[k]); if (!op || !by.has(op)) return null; const xs = bankPick(by.get(op), r[TDK[i]], r[TNK[i]]); return xs.length ? netOf(xs[0].amount, xs[0].value_date || xs[0].tx_date || r[TDK[i]]) : null; }));
   /* العمليات اللي مش في كشوف البنك (فترات قديمة مش مرفوعة): ناخد مبلغها من استمارة المرحلة 11 اللي العميل بعتها */
   const miss = rows.filter(r => OPK.some((k, i) => r[k] && out.get(r.id)[i] == null));
   const opKey = s => String(s ?? '').replace(/\D/g, '').replace(/^0+/, '');
@@ -2209,7 +2213,7 @@ async function opAmountMap(rows, say){
     const fm = new Map(); for (const f of data || []) if (!fm.has(f.form_booking_id)) fm.set(f.form_booking_id, f.form);
     for (const r of miss.slice(i, i + 100)) {
       const lines = fm.get(r.id)?.lines || [], a = out.get(r.id);
-      OPK.forEach((k, j) => { if (!r[k] || a[j] != null) return; const l = lines.find(x => opKey(x.op) && opKey(x.op) === opKey(r[k])); if (l && l.amount != null && !isNaN(Number(l.amount))) a[j] = Number(l.amount); });
+      OPK.forEach((k, j) => { if (!r[k] || a[j] != null) return; const l = lines.find(x => opKey(x.op) && opKey(x.op) === opKey(r[k])); if (l && l.amount != null && !isNaN(Number(l.amount))) a[j] = netOf(l.amount, r[TDK[j]] || l.date); });
     }
   }
   /* لو فاضل عملية واحدة بس من غير مبلغ: مبلغها = المبلغ المطلوب − مجموع باقي العمليات */
@@ -3959,10 +3963,10 @@ async function trLookup(){
     const nf0 = $('#f_' + TNK[i]), df0 = $('#f_' + TDK[i]);
     const rs = bankPick(by.get(op) || [], df0 ? df0.value : rec[TDK[i]], nf0 ? nf0.value : rec[TNK[i]]);
     if (!rs.length) { if (el) el.innerHTML = '<span class="miss">رقم العملية ده مش لاقيه في كشوف البنك</span>'; return; }
-    const amt = rs.reduce((s, r) => s + (Number(r.amount) || 0), 0); sum += amt; found++;
+    const gross = rs.reduce((s, r) => s + (Number(r.amount) || 0), 0), fee = feeOf(rs[0].value_date || rs[0].tx_date || (df0 ? df0.value : rec[TDK[i]])), amt = Math.round((gross - fee) * 100) / 100; sum += amt; found++;
     const accs = [...new Set(rs.map(r => r.account).filter(Boolean))].join(' / ');
     if (fa) fa.value = fmt(amt); if (fc) fc.value = accs || '—';
-    if (el && rs.length > 1) el.innerHTML = `<span class="mute">المبلغ ده مجموع ${rs.length} حركات بنفس رقم العملية</span>`;
+    if (el) el.innerHTML = `<span class="mute">${fee ? `كشف البنك ${fmt(gross)} − خصم ${fee} دولار = <b>${fmt(amt)}</b>` : `كشف البنك ${fmt(gross)} (من غير تاريخ — ما اتخصمش)`}${rs.length > 1 ? ` · مجموع ${rs.length} حركات بنفس رقم العملية` : ''}</span>`;
     const nf = $('#f_' + TNK[i]), df = $('#f_' + TDK[i]);   // لو الاسم أو التاريخ فاضيين، يتملوا من البنك
     if (nf && !nf.value.trim() && rs[0].name) { nf.value = rs[0].name; nf.dispatchEvent(new Event('input', { bubbles: true })); }
     const d0 = rs[0].value_date || rs[0].tx_date; if (df && !df.value.trim() && d0) { df.value = dateTxt(d0); df.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -3971,7 +3975,7 @@ async function trLookup(){
   const p10 = typeof p10Sum === 'function' ? Math.round(p10Sum() * 100) / 100 : 0;
   const trv = Number(String($('#f_transferred_amount')?.value || '').replace(/,/g, '')) || 0, all = Math.round((sum + p10) * 100) / 100, diff = Math.round((trv - all) * 100) / 100;
   const cmp = trv ? ` &nbsp;|&nbsp; المبلغ المحول في الحجز: <b>${fmt(trv)}</b> &nbsp;|&nbsp; ${Math.abs(diff) < 0.01 ? '<b style="color:#1f7a3a">مطابق ✓</b>' : `الفرق: <b style="color:#b42318">${fmt(diff)}</b>`}` : '';
-  if (tot) tot.innerHTML = `إجمالي التحويلات المختارة (من كشوف البنك): <b>${fmt(sum)}</b>${p10 ? ` + المرحلة العاشرة <b>${fmt(p10)}</b> = <b>${fmt(all)}</b>` : ''}${cmp}<br><span class="mute">${found} من ${want.length} تحويل لقيتهم في البنك</span>`;
+  if (tot) tot.innerHTML = `إجمالي التحويلات المختارة (من كشوف البنك بعد الخصم): <b>${fmt(sum)}</b>${p10 ? ` + المرحلة العاشرة <b>${fmt(p10)}</b> = <b>${fmt(all)}</b>` : ''}${cmp}<br><span class="mute">${found} من ${want.length} تحويل لقيتهم في البنك</span>`;
 }
 /* بيتحدّث لما تكتب رقم عملية، أو لما التحويلات تتملى من الاستمارة / البحث */
 let trTimer = 0;
