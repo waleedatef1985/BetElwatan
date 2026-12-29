@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 جدية حجز معدّل</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 جدية حجز بالكود</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 جدية حجز معدّل</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 جدية حجز بالكود</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -1685,7 +1685,7 @@ async function fiOutFile(b, no, dt){
   let snap = null; try { const { data } = await sb.from('bk_bookings').select('fi_letter').eq('id', b.id).maybeSingle(); snap = data?.fi_letter || null; } catch {}
   let base = snap && (snap.lines2 || snap.lines3) ? snap : await fiDataFromBooking(b);
   let fv = snap?.fiVar;
-  if (!fv) { try { const { data } = await sb.from('bk_messages').select('subject,body_text,dir').ilike('sender_email', String(b.email || '').trim()).order('received_at', { ascending: false }).limit(5); fv = (data || []).some(m => m.dir !== 'out' && /جدي[هة]|بواب[هة]/.test(norm((m.subject || '') + ' ' + String(m.body_text || '').slice(0, 2000)))) ? 'jd' : 'inst'; } catch { fv = 'inst'; } }
+  if (!fv) fv = String(base.toCode || rpBkTo(b) || '').trim() ? 'jd' : 'inst';   // فيه كود = جدية حجز، مفيش = سداد أقساط
   const bm = b.request_type === 'بيتك فى مصر';
   if (!snap && !bm) base = { ...base, land: fiLandTxt(b, base.toCode, fv) };
   const d = { ...base, fiVar: bm ? 'bm_out' : fv === 'jd' ? 'jd_out' : 'inst_out', outNo: no, outDate: dt };
@@ -4099,7 +4099,13 @@ function rpData(){
   return d;
 }
 document.addEventListener('change', e => { if (e.target.id !== 'rpFiVar' || !rp?.bk) return; const ta = $('#rpLand'); if (!ta) return; const to = $('#rpTo')?.value.trim() || ''; const other = e.target.value === 'jd' ? 'inst' : 'jd'; if (ta.value.trim() === fiLandTxt(rp.bk, to, other).trim() || !ta.value.trim()) ta.value = fiLandTxt(rp.bk, to, e.target.value); rp.d.land = ta.value; });
-const rpFiGuess = () => /جدي[هة]|بواب[هة]/.test(norm(String(rp?.m?.subject || '') + ' ' + String(rp?.m?.body_text || '').slice(0, 2000))) ? 'jd' : 'inst';
+/* نوع خطاب الاستثمار الأجنبى: لو فيه كود حجز محول إليه = «لجدية حجز على كود …»، ولو مفيش = «لسداد أقساط» */
+const rpFiGuess = () => String($('#rpTo')?.value ?? rp?.d?.toCode ?? rpBkTo(rp?.bk) ?? '').trim() ? 'jd' : 'inst';
+document.addEventListener('input', e => {
+  if (e.target.id !== 'rpTo' || rp?.kind !== 'fi') return; const sel = $('#rpFiVar'); if (!sel || sel.dataset.manual) return;
+  const v = e.target.value.trim() ? 'jd' : 'inst'; if (sel.value !== v) { sel.value = v; rp.d.fiVar = v; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'rpFiVar' && e.isTrusted) e.target.dataset.manual = '1'; });
 function rpRender(){
   const d = rp.d, m = rp.m, k = rp.kind;
   const inp = (id, label, v, ltr) => `<label class="f"><span>${label}</span><input type="text" id="${id}" value="${esc(v || '')}"${ltr ? ' dir="ltr"' : ''}></label>`;
