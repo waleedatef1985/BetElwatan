@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 املا من الإيميل</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 جهّز الرد من الحجز</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 املا من الإيميل</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 جهّز الرد من الحجز</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -217,6 +217,7 @@ body.inrec .band{display:none}
       <span class="st" id="rState"></span>
       <button type="button" class="acc" id="rSave" disabled>حفظ (Ctrl+S)</button>
       <button type="button" class="sec" id="rUndo" disabled>إلغاء</button>
+      <button type="button" class="sec" id="rBkReply" title="يفتح «جهّز الرد» على آخر إيميل بعته الحاجز، ومنه تبعت الإيميلات">✉ جهّز الرد</button>
       <button type="button" class="sec" id="rBkPdf" title="الطلب اللي الحاجز بعته + صفحة التحويلات بتاعته من كشوف البنك، في ملف PDF واحد">🖨 PDF الطلب والتحويلات</button>
       <button type="button" class="sec rdel" id="rDel" hidden>🗑 مسح الحجز</button>
       <button type="button" class="sec" id="rPrev">السابق</button><button type="button" class="sec" id="rNext">التالي</button>
@@ -3004,6 +3005,23 @@ async function aFooterPng(text, num){
 document.addEventListener('change', e => { if (e.target.id === 'aCtxOn') aSync(); const mm = e.target.closest?.('[data-amsg]'); if (mm && aCtx) { aCtx.msgSel = aCtx.msgSel || new Set(); mm.checked ? aCtx.msgSel.add(+mm.dataset.amsg) : aCtx.msgSel.delete(+mm.dataset.amsg); aSync(); } });
 
 document.addEventListener('click', e => { if (e.target.id === 'aCtxClose') { aCtx = null; aCtxRender(); aSync(); } });
+/* «جهّز الرد» من شاشة الحجز: بيفتح على آخر إيميل وصل من الحاجز */
+$('#rBkReply').addEventListener('click', async () => {
+  if (!rec.id) { toast('احفظ الحجز الأول', 'bad'); return; }
+  if (!$('#rSave').disabled) { toast('احفظ التعديلات الأول (Ctrl+S)', 'bad'); return; }
+  const mail = String(rec.email || '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { toast('الحجز مفيهوش إيميل الحاجز', 'bad'); return; }
+  const b = $('#rBkReply'), l0 = b.textContent; b.disabled = true; b.textContent = 'بيدوّر…';
+  try {
+    const { data, error } = await sb.from('bk_messages').select('*').ilike('sender_email', mail).order('received_at', { ascending: false }).limit(10);
+    if (error) throw error;
+    const inb = (data || []).filter(x => x.dir !== 'out');
+    if (!inb.length) { toast('مفيش إيميل وصل من ' + mail, 'bad'); return; }
+    if (!mBoxes.length) { const r = await sb.from('bk_mailboxes').select('*'); if (r.data) mBoxes = r.data; }
+    await rpOpen(inb[0], rec);
+  } catch (e) { toast('خطأ: ' + (e.message || e), 'bad'); }
+  finally { b.disabled = false; b.textContent = l0; }
+});
 $('#rBkPdf').addEventListener('click', async () => {
   if (!rec) return;
   if (!$('#rSave').disabled) { toast('احفظ الحجز الأول (Ctrl+S) عشان التحويلات الجديدة تطلع في الصفحة'); return; }
@@ -3657,16 +3675,16 @@ async function rpSaveTo(){
   if (!error && data?.length) { rp.bk.to_booking_code = v; toast(`كود المحول إليه ${v} اتحفظ في الحجز`); if (rec?.id === rp.bk.id) { rec.to_booking_code = v; rec.updated_at = data[0].updated_at; const f = $('#f_to_booking_code'); if (f && !f.value.trim()) f.value = v; } }
 }
 const b64Of = async blob => { const u = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
-async function rpOpen(){
-  const m = mCur; if (!m) return;
-  const t = dxCur[0]?.info?.type;
+async function rpOpen(m0, bk0){
+  const m = m0 || mCur; if (!m) return;
+  const t = m0 ? '' : dxCur[0]?.info?.type;
   /* نوع الطلب من الإيميل اللي الرسالة جت عليه: baytwatan_foreigninvest = استثمار أجنبي، baytwatan_wallet = قسط */
   const boxAddr = String((mBoxes.find(b => b.id === m.mailbox_id) || {}).address || '').toLowerCase();
   const kind0 = /بيتك\s*ف[ىي]\s*مصر/.test(String(t || '') + ' ' + (m.subject || '')) ? 'bm' : boxAddr.includes('foreigninvest') ? 'fi' : boxAddr.includes('wallet') ? 'inst' : (/استثمار|اجنب|أجنب/.test(String(t || '') + ' ' + (m.subject || '')) ? 'fi' : 'inst');
   rp = { m, kind: kind0, bk: null, lines: [], p10: [], d: {} };
   $('#rpModal').hidden = false; document.body.style.overflow = 'hidden';
   $('#rpWho').textContent = `${m.sender_name || ''} — ${m.sender_email || ''} — ${m.subject || ''}`;
-  const opts = [...document.querySelectorAll('#mBk button[data-bk]')].map(b => ({ row: b.dataset.bk, txt: b.textContent }));
+  const opts = bk0 ? [{ row: String(bk0.row_no), txt: `م ${bk0.row_no} — ${bk0.citizen || ''}` }] : [...document.querySelectorAll('#mBk button[data-bk]')].map(b => ({ row: b.dataset.bk, txt: b.textContent }));
   $('#mReply').innerHTML = `<div class="fcard rp">
     <div class="row"><label>نوع الطلب <select id="rpKind"><option value="inst">قسط</option><option value="fi">الاستثمار الأجنبي</option><option value="bm">بيتك فى مصر</option></select></label>
       <label>حجز العميل (المحول منه) <select id="rpBk">${opts.map(o => `<option value="${esc(o.row)}">${esc(o.txt)}</option>`).join('')}<option value="">رقم حجز تاني…</option></select></label>
