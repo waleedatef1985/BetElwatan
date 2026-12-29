@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 بحث سريع</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 تقرير بالاختيار</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -183,6 +183,15 @@ html.dark .kpi[aria-selected=true]{background:#1c3533}
 .kpe{padding:16px;color:var(--mute)}
 .kpf{font-size:12px;padding:8px 16px;background:#00000008}
 @media(max-width:700px){.kpk{display:none}#kp{padding-top:12px}}
+.tpick{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer}.tpick input{width:18px;height:18px;min-height:0}
+.pk{display:grid;gap:8px}
+#dlgBox:has(.pk){width:min(760px,96vw) !important;max-width:none !important}
+.pkbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pkbar input[type=search]{flex:1;min-width:160px}
+.pkme{display:flex;gap:6px;align-items:center;font-size:14px}.pkme input{width:18px;height:18px;min-height:0}
+.pkl{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.pki{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.pki[hidden]{display:none}.pki input{width:18px;height:18px;min-height:0}
+.pki:has(input:checked){background:#e7f1ef}html.dark .pki:has(input:checked){background:#1c3533}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
 /* ===== سجل الحجز ===== */
 .hist{display:grid;gap:0;max-height:60vh;overflow:auto;margin:0;padding:0;list-style:none}
@@ -257,7 +266,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 بحث سريع</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 تقرير بالاختيار</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -610,7 +619,7 @@ body.inrec .band{display:none}
 
 <!-- ========== المتابعة ========== -->
 <div class="panel" id="v-stats" hidden>
-  <div class="head"><h2>المتابعة</h2><div class="row sp"><button type="button" class="sec" id="tReload">تحديث</button><details class="tsel" id="tTypeDd"><summary id="tTypesSum">نوع الطلب: الكل</summary><div class="tsl" id="tTypesList"></div></details><button type="button" class="acc" id="tExport">تنزيل Excel (A3)</button><select id="tWork" aria-label="أنهي حجوزات في التقارير"><option value="all">الفترة: كل الشغل اللي اتعمل</option><option value="1">شغل النهارده بس</option><option value="7">شغل آخر 7 أيام</option><option value="30">شغل آخر 30 يوم</option><option value="any">كل الحجوزات (حتى الفاضية)</option></select><label class="tdr">يوم الشغل — من<input type="date" id="tFrom"></label><label class="tdr">لحد يوم<input type="date" id="tTo"></label><button type="button" class="sec" id="tDClr" title="شيل التاريخ" hidden>✕</button><button type="button" class="sec" id="tSumX">تقرير مجمع Excel</button><button type="button" class="sec" id="tSumP">تقرير مجمع PDF</button></div></div>
+  <div class="head"><h2>المتابعة</h2><div class="row sp"><button type="button" class="sec" id="tReload">تحديث</button><details class="tsel" id="tTypeDd"><summary id="tTypesSum">نوع الطلب: الكل</summary><div class="tsl" id="tTypesList"></div></details><button type="button" class="acc" id="tExport">تنزيل Excel (A3)</button><select id="tWork" aria-label="أنهي حجوزات في التقارير"><option value="all">الفترة: كل الشغل اللي اتعمل</option><option value="1">شغل النهارده بس</option><option value="7">شغل آخر 7 أيام</option><option value="30">شغل آخر 30 يوم</option><option value="any">كل الحجوزات (حتى الفاضية)</option></select><label class="tdr">يوم الشغل — من<input type="date" id="tFrom"></label><label class="tdr">لحد يوم<input type="date" id="tTo"></label><button type="button" class="sec" id="tDClr" title="شيل التاريخ" hidden>✕</button><label class="tpick"><input type="checkbox" id="tPickOn"> أختار حجوزات بعينها</label><button type="button" class="sec" id="tSumX">تقرير مجمع Excel</button><button type="button" class="sec" id="tSumP">تقرير مجمع PDF</button></div></div>
   <div class="tiles" id="tTiles"></div>
   <div class="card"><h3 style="font-size:18px;margin-bottom:10px">نوع الطلب</h3><div id="tTypes"></div></div>
   <div class="card"><h3 style="font-size:18px;margin-bottom:10px">شغل المستخدمين</h3><div class="tbl"><table><thead><tr><th>المستخدم</th><th>حجوزات عدّلها</th><th>النهارده</th><th>آخر تعديل</th></tr></thead><tbody id="tUsers"></tbody></table></div></div>
@@ -2451,6 +2460,26 @@ $('#remOk').addEventListener('click', remDone);
 $('#remLater').addEventListener('click', () => { remSnooze = Date.now() + 3600e3; $('#remind').hidden = true; remCur = null; });
 $('#remNotif').addEventListener('click', async e => { e.preventDefault(); try { await Notification.requestPermission(); } catch {} $('#remNotif').hidden = true; });
 setInterval(remCheck, 60e3);
+/* اختيار حجوزات بعينها قبل التقرير المجمع */
+async function pickForReport(rows){
+  const mineOk = rows.some(r => 'updated_by' in r);
+  const html = `<div class="pk"><div class="pkbar"><input type="search" id="pkQ" placeholder="دوّر في القايمة…" aria-label="دوّر في القايمة"><button type="button" class="sec" id="pkAll">الكل</button><button type="button" class="sec" id="pkNone">ولا حاجة</button>${mineOk ? '<label class="pkme"><input type="checkbox" id="pkMine"> اللي أنا عدّلتها بس</label>' : ''}</div>
+    <div class="pkl" id="pkL">${rows.map((r, i) => `<label class="pki" data-i="${i}" data-me="${r.updated_by === me?.id ? 1 : 0}" data-s="${esc(norm([r.citizen, r.row_no, r.booking_code, r.national_id, r.request_type].join(' ')))}"><input type="checkbox" class="pkc" data-i="${i}" checked><span><b>${esc(r.citizen || '(من غير اسم)')}</b> <small class="mute ltr">م ${r.row_no} · ${esc(String(r.booking_code || '').split('/')[0])}</small></span><span class="mute">${esc(r.request_type || '')}</span><span class="ltr">${r.required_amount == null ? '' : fmt(r.required_amount)}</span></label>`).join('')}</div>
+    <p class="mute" style="margin:6px 0 0" id="pkN"></p></div>`;
+  const cnt = () => { const n = document.querySelectorAll('#pkL .pkc:checked').length; const el = $('#pkN'); if (el) el.textContent = `اخترت ${n} من ${rows.length} حجز`; };
+  const vis = () => [...document.querySelectorAll('#pkL .pki')].filter(x => !x.hidden);
+  const filt = () => { const q = norm($('#pkQ')?.value || ''), mine = $('#pkMine')?.checked; document.querySelectorAll('#pkL .pki').forEach(x => { x.hidden = (q && !x.dataset.s.includes(q)) || (mine && x.dataset.me !== '1'); }); };
+  const onIn = e => { if (e.target.id === 'pkQ') filt(); if (e.target.id === 'pkMine') { filt(); document.querySelectorAll('#pkL .pki').forEach(x => { x.querySelector('.pkc').checked = !x.hidden; }); } cnt(); };
+  const onCl = e => { if (e.target.id === 'pkAll' || e.target.id === 'pkNone') { const v = e.target.id === 'pkAll'; vis().forEach(x => { x.querySelector('.pkc').checked = v; }); cnt(); } };
+  const box = $('#dlgB'); box.addEventListener('input', onIn); box.addEventListener('change', onIn); box.addEventListener('click', onCl);
+  setTimeout(cnt, 0);
+  const r = await ask('اختار الحجوزات اللي في التقرير', html, [{ t: 'اعمل التقرير بالمختار', v: 'go' }, { t: 'رجوع', v: 'no', cls: 'sec' }]);
+  box.removeEventListener('input', onIn); box.removeEventListener('change', onIn); box.removeEventListener('click', onCl);
+  if (r !== 'go') return null;
+  const sel = [...document.querySelectorAll('#pkL .pkc:checked')].map(x => rows[+x.dataset.i]);
+  if (!sel.length) { toast('ما اخترتش ولا حجز'); return null; }
+  return sel;
+}
 /* التقرير المجمع: المواطن — اسم المحول — المواطن المحول له — المبلغ المطلوب، وفي الآخر الإجمالي */
 function sumRows(rows, s){
   const showType = s.length !== 1;
@@ -2462,8 +2491,9 @@ function sumRows(rows, s){
 $('#tSumX').addEventListener('click', async () => {
   const btn = $('#tSumX'); btn.disabled = true;
   try {
-    const { rows, s } = await getTypedRows(btn, true);
+    let { rows, s } = await getTypedRows(btn, true);
     if (!rows.length) { toast('مفيش شغل متعمل بالأنواع والمدة دي'); return; }
+    if ($('#tPickOn').checked) { rows = await pickForReport(rows); if (!rows) return; }
     const { head, body, total } = sumRows(rows, s), NC = head.length;
     const title = `${CONFIG.PROJECT_NAME} — تقرير مجمع (${workTitle()}) — ${typesTitle(s)} — ${todayTxt()} — عدد الحجوزات: ${fmtInt(rows.length)}`;
     const aoa = [[title, ...Array(NC - 1).fill('')], head, ...body, ['الإجمالي', ...Array(NC - 2).fill(''), total]];
@@ -2494,8 +2524,9 @@ $('#tSumX').addEventListener('click', async () => {
 $('#tSumP').addEventListener('click', async () => {
   const btn = $('#tSumP'); btn.disabled = true;
   try {
-    const { rows, s } = await getTypedRows(btn, true);
+    let { rows, s } = await getTypedRows(btn, true);
     if (!rows.length) { toast('مفيش شغل متعمل بالأنواع والمدة دي'); return; }
+    if ($('#tPickOn').checked) { rows = await pickForReport(rows); if (!rows) return; }
     const { head, body, total } = sumRows(rows, s), NC = head.length;
     const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مجمع</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
