@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 رفع رقم الصادر</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 إيميلات رقم الصادر</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 رفع رقم الصادر</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 إيميلات رقم الصادر</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -1689,6 +1689,39 @@ addEventListener('beforeunload', e => { if (view === 'rec' && rec && Object.keys
 
 /* ---------- المتابعة ---------- */
 /* ---------- رفع ملف رقم الصادر: كل حجز ياخد رقمه وتاريخه ---------- */
+/* بعد رفع ملف رقم الصادر: يبعت لكل عميل «تم إصدار الخطاب برقم ( … ) بتاريخ ( … )» رد على آخر إيميل منه */
+async function outNotifyMany(list){
+  if (!list.length) return;
+  const ids = list.map(x => x.id), em = new Map();
+  for (let i = 0; i < ids.length; i += 200) { const { data } = await sb.from('bk_bookings').select('id,email').in('id', ids.slice(i, i + 200)); (data || []).forEach(b => em.set(b.id, String(b.email || '').trim())); }
+  const mails = [...new Set([...em.values()].filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).flatMap(e => [e, e.toLowerCase()]))], last = new Map();
+  for (let i = 0; i < mails.length; i += 80) {
+    const { data } = await sb.from('bk_messages').select('id,sender_email,mailbox_id,dir,received_at').in('sender_email', mails.slice(i, i + 80)).order('received_at', { ascending: false }).limit(2000);
+    for (const m of data || []) { const k = String(m.sender_email || '').toLowerCase(); if (m.dir !== 'out' && !last.has(k)) last.set(k, m); }
+  }
+  const go = list.map(x => ({ ...x, mail: em.get(x.id) || '', m: last.get(String(em.get(x.id) || '').toLowerCase()) }));
+  const ok = go.filter(x => x.m), noMail = go.filter(x => !x.mail).length, noMsg = go.filter(x => x.mail && !x.m).length;
+  if (!ok.length) { await ask('إيميلات رقم الصادر', `<p style="margin:0">مفيش ولا حجز من دول ليه إيميل وصل منه في المنظومة، فمش هيتبعت حاجة.${noMail ? ` (${fmtInt(noMail)} من غير إيميل)` : ''}</p>`, [{ t: 'تمام', v: 'ok' }]); return; }
+  let tt = ''; try { tt = localStorage.getItem('rpTestTo') || ''; } catch {}
+  const r = await ask('ابعت رقم الصادر للعملاء؟', `<p style="margin:0 0 6px">هيتبعت <b>${fmtInt(ok.length)}</b> إيميل، كل واحد رد على آخر إيميل وصل من العميل${noMail ? ` · ${fmtInt(noMail)} حجز من غير إيميل` : ''}${noMsg ? ` · ${fmtInt(noMsg)} مفيش إيميل وصل منهم` : ''}.</p>
+    <label class="f" style="display:block"><span>الكلام ({رقم} و{تاريخ} بيتغيّروا لكل حجز)</span><textarea id="onBody" rows="3" style="width:100%;font:inherit">تم إصدار الخطاب برقم ( {رقم} ) بتاريخ ( {تاريخ} )</textarea></label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="onTest"> تجربة: ابعت كله لإيميل واحد <input type="text" id="onTestTo" dir="ltr" value="${esc(tt)}" style="flex:1"></label>
+    <div style="max-height:30vh;overflow:auto;margin-top:6px"><table class="ftbl"><tbody>${ok.slice(0, 200).map(x => `<tr><td>م ${x.row_no}</td><td>${esc(x.citizen || '')}</td><td dir="ltr">${esc(x.m.sender_email)}</td><td dir="ltr">${esc(x.no)} — ${esc(dateTxt(x.date))}</td></tr>`).join('')}</tbody></table></div>`,
+    [{ t: `ابعت ${fmtInt(ok.length)} إيميل`, v: 'go' }, { t: 'لأ، مش دلوقتي', v: 'no' }]);
+  if (r !== 'go') return;
+  const tpl = ($('#onBody')?.value || '').trim() || 'تم إصدار الخطاب برقم ( {رقم} ) بتاريخ ( {تاريخ} )';
+  const test = !!$('#onTest')?.checked, testTo = ($('#onTestTo')?.value || '').trim();
+  if (test && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(testTo)) { toast('اكتب إيميل التجربة صح'); return; }
+  if (test) { try { localStorage.setItem('rpTestTo', testTo); } catch {} }
+  let n = 0, bad = 0;
+  for (const x of ok) {
+    const body = tpl.replace(/\{رقم\}/g, x.no).replace(/\{تاريخ\}/g, dateTxt(x.date));
+    const { error } = await sb.rpc('bk_send_request', { p: { mode: 'reply', message_id: x.m.id, to: test ? testTo : x.m.sender_email, subject: test ? 'تجربة — رقم الصادر' : undefined, body, files: [] } });
+    if (error) bad++; else n++;
+    toast(`بيسجّل الإيميلات… ${fmtInt(n + bad)} من ${fmtInt(ok.length)}`);
+  }
+  toast(`✓ اتسجل ${fmtInt(n)} إيميل للإرسال${bad ? ` — ${fmtInt(bad)} ما اتسجلوش` : ''} — بيطلعوا من الشاشة السودا دلوقتي`);
+}
 async function outUpload(file){
   const btn = $('#tOutUp'), l0 = btn.textContent; btn.disabled = true; btn.textContent = 'بيقرا الملف…';
   try {
@@ -1760,6 +1793,7 @@ async function outUpload(file){
     btn.textContent = 'بيحفظ…'; let n = 0;
     for (const c of chunk(todo, 200)) { const { data, error } = await sb.rpc('bk_set_outgoing', { p: c.map(p => ({ id: p.b.id, no: p.no, date: p.date || '' })) }); if (error) throw error; n += data || 0; }
     toast(`✓ اتحط رقم الصادر على ${fmtInt(n)} حجز`);
+    await outNotifyMany(todo.map(p => ({ id: p.b.id, row_no: p.b.row_no, citizen: p.b.citizen, no: p.no, date: p.date })));
     await ask('خلص', `<p style="margin:0">اتحط رقم الصادر على <b>${fmtInt(n)}</b> حجز${cnt('miss') ? `، و${fmtInt(cnt('miss'))} سطر مالقيتلهمش حجز` : ''}.</p><p class="mute" style="margin:6px 0 0">«آخر تعديل» بتاع الحجوزات ما اتغيّرش، فشغل اليوم في التقارير زي ما هو.</p>`, [{ t: 'تمام', v: 'ok' }]);
   } catch (e) { toast('خطأ في الملف: ' + (e.message || e)); }
   finally { btn.disabled = false; btn.textContent = l0; }
