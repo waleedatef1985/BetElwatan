@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 تقرير بالاختيار</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 إيميل المحول له</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -266,7 +266,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 تقرير بالاختيار</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 إيميل المحول له</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -1909,16 +1909,20 @@ async function instOutFile(b, no, dt, mail){
   return { name: `خطاب الأقساط ${b.citizen || ''} صادر ${no}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_'), b64: await b64Of(blob) };
 }
 /* لما يتكتب رقم الصادر وتاريخه ويتحفظ: يتبعت للعميل «تم إصدار الخطاب برقم ( … ) بتاريخ ( … )» */
+/* إيميلات الحجز اللي ممكن يكون الطلب جه منها: إيميل الحاجز، وبعده إيميلات المحول له */
+const bkMails = b => [...new Set(['email', ...Array.from({ length: 10 }, (_, i) => 'to_email' + (i ? '_' + (i + 1) : ''))].map(k => String(b?.[k] || '').trim().toLowerCase()).filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))];
+const mailsOr = L => L.map(e => `sender_email.ilike.${e.replace(/[,()]/g, '')}`).join(',');
 async function outgoingNotify(patch, b){
   try {
     if (!('outgoing_no' in patch || 'outgoing_date' in patch)) return;
     const no = String(b.outgoing_no || '').trim(), dt = b.outgoing_date ? dateTxt(b.outgoing_date) : '';
     if (!no || !dt) return;
-    const mail = String(b.email || '').trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { toast('الحجز مفيهوش إيميل — رقم الصادر ما اتبعتش للعميل'); return; }
-    const { data } = await sb.from('bk_messages').select('id,mailbox_id,sender_email,subject,dir,received_at').ilike('sender_email', mail).order('received_at', { ascending: false }).limit(10);
+    const ML = bkMails(b);
+    if (!ML.length) { toast('الحجز مفيهوش إيميل — رقم الصادر ما اتبعتش للعميل'); return; }
+    const { data } = await sb.from('bk_messages').select('id,mailbox_id,sender_email,subject,dir,received_at').or(mailsOr(ML)).order('received_at', { ascending: false }).limit(10);
     const m = (data || []).find(x => x.dir !== 'out');
-    if (!m) { toast('مفيش إيميل وصل من ' + mail + ' — رقم الصادر ما اتبعتش'); return; }
+    if (!m) { toast('مفيش إيميل وصل من ' + ML.join(' أو ') + ' — رقم الصادر ما اتبعتش'); return; }
+    const mail = String(m.sender_email || '').toLowerCase();
     if (!mBoxes.length) { const r = await sb.from('bk_mailboxes').select('*'); if (r.data) mBoxes = r.data; }
     const box = (mBoxes.find(x => x.id === m.mailbox_id) || {}).address || '';
     const body0 = `تم إصدار الخطاب برقم ( ${no} ) بتاريخ ( ${dt} )`;
@@ -1972,13 +1976,13 @@ async function outNotifyMany(list){
   if (!list.length) return;
   const ids = list.map(x => x.id), em = new Map();
   const full = new Map();
-  for (let i = 0; i < ids.length; i += 200) { const { data } = await sb.from('bk_bookings').select(ALL_FIELDS).in('id', ids.slice(i, i + 200)); (data || []).forEach(b => { em.set(b.id, String(b.email || '').trim()); full.set(b.id, b); }); }
-  const mails = [...new Set([...em.values()].filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).flatMap(e => [e, e.toLowerCase()]))], last = new Map();
-  for (let i = 0; i < mails.length; i += 80) {
-    const { data } = await sb.from('bk_messages').select('id,sender_email,mailbox_id,dir,received_at').in('sender_email', mails.slice(i, i + 80)).order('received_at', { ascending: false }).limit(2000);
+  for (let i = 0; i < ids.length; i += 200) { const { data } = await sb.from('bk_bookings').select(ALL_FIELDS).in('id', ids.slice(i, i + 200)); (data || []).forEach(b => { em.set(b.id, bkMails(b)); full.set(b.id, b); }); }
+  const mails = [...new Set([...em.values()].flat())], last = new Map();
+  for (let i = 0; i < mails.length; i += 40) {
+    const { data } = await sb.from('bk_messages').select('id,sender_email,mailbox_id,dir,received_at').or(mailsOr(mails.slice(i, i + 40))).order('received_at', { ascending: false }).limit(2000);
     for (const m of data || []) { const k = String(m.sender_email || '').toLowerCase(); if (m.dir !== 'out' && !last.has(k)) last.set(k, m); }
   }
-  const go = list.map(x => ({ ...x, mail: em.get(x.id) || '', m: last.get(String(em.get(x.id) || '').toLowerCase()) }));
+  const go = list.map(x => { const L = em.get(x.id) || [], ms = L.map(e => last.get(e)).filter(Boolean).sort((a, b) => new Date(b.received_at) - new Date(a.received_at)); return { ...x, mail: ms[0] ? String(ms[0].sender_email || '').toLowerCase() : (L[0] || ''), m: ms[0] }; });
   const ok = go.filter(x => x.m), noMail = go.filter(x => !x.mail).length, noMsg = go.filter(x => x.mail && !x.m).length;
   if (!ok.length) { await ask('إيميلات رقم الصادر', `<p style="margin:0">مفيش ولا حجز من دول ليه إيميل وصل منه في المنظومة، فمش هيتبعت حاجة.${noMail ? ` (${fmtInt(noMail)} من غير إيميل)` : ''}</p>`, [{ t: 'تمام', v: 'ok' }]); return; }
   let tt = ''; try { tt = localStorage.getItem('rpTestTo') || ''; } catch {}
@@ -3661,14 +3665,14 @@ document.addEventListener('click', e => { if (e.target.id === 'aCtxClose') { aCt
 $('#rBkReply').addEventListener('click', async () => {
   if (!rec.id) { toast('احفظ الحجز الأول', 'bad'); return; }
   if (!$('#rSave').disabled) { toast('احفظ التعديلات الأول (Ctrl+S)', 'bad'); return; }
-  const mail = String(rec.email || '').trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { toast('الحجز مفيهوش إيميل الحاجز', 'bad'); return; }
+  const ML = bkMails(rec);
+  if (!ML.length) { toast('الحجز مفيهوش إيميل (لا للحاجز ولا للمحول له)', 'bad'); return; }
   const b = $('#rBkReply'), l0 = b.textContent; b.disabled = true; b.textContent = 'بيدوّر…';
   try {
-    const { data, error } = await sb.from('bk_messages').select('*').ilike('sender_email', mail).order('received_at', { ascending: false }).limit(10);
+    const { data, error } = await sb.from('bk_messages').select('*').or(mailsOr(ML)).order('received_at', { ascending: false }).limit(10);
     if (error) throw error;
     const inb = (data || []).filter(x => x.dir !== 'out');
-    if (!inb.length) { toast('مفيش إيميل وصل من ' + mail, 'bad'); return; }
+    if (!inb.length) { toast('مفيش إيميل وصل من ' + ML.join(' أو '), 'bad'); return; }
     if (!mBoxes.length) { const r = await sb.from('bk_mailboxes').select('*'); if (r.data) mBoxes = r.data; }
     await rpOpen(inb[0], rec);
   } catch (e) { toast('خطأ: ' + (e.message || e), 'bad'); }
