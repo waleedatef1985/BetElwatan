@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 مراجعة قبل الحفظ</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 بحث سريع</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -166,6 +166,23 @@ html.dark .mitem.late{background:#2e1916}
 .md-row.hd{font-size:11px;opacity:.75}
 .myday.min .md-tiles,.myday.min .md-board{display:none}
 @media(max-width:700px){.md-top h3{flex-basis:100%;font-size:18px}.md-top .md-clock{flex:1 1 100%}.md-top>span{flex:1}.md-row{grid-template-columns:24px minmax(0,1fr) 56px 56px}}
+.who #kpBtn{display:flex;align-items:center;gap:6px}
+.kpk{font-size:11px;opacity:.7;border:1px solid #ffffff44;border-radius:5px;padding:0 5px}
+#kp{position:fixed;inset:0;background:#0006;z-index:95;display:flex;justify-content:center;align-items:flex-start;padding:10vh 12px 12px}
+#kp[hidden]{display:none}
+.kpbox{background:var(--card);color:var(--ink);width:min(620px,100%);border-radius:14px;box-shadow:0 20px 60px #0005;overflow:hidden;display:grid}
+.kpin{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.kpin input{flex:1;border:0 !important;outline:0;font-size:18px;min-height:44px;background:transparent !important;padding:0}
+.kpin kbd{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--mute)}
+.kpl{max-height:55vh;overflow:auto}
+.kpi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 16px;cursor:pointer;border-bottom:1px solid var(--line)}
+.kpi b{font-size:16px}.kpi small{color:var(--mute);font-size:13px}
+.kpi .t{grid-row:1/3;grid-column:2;align-self:center}
+.kpi[aria-selected=true]{background:#e7f1ef}
+html.dark .kpi[aria-selected=true]{background:#1c3533}
+.kpe{padding:16px;color:var(--mute)}
+.kpf{font-size:12px;padding:8px 16px;background:#00000008}
+@media(max-width:700px){.kpk{display:none}#kp{padding-top:12px}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
 /* ===== سجل الحجز ===== */
 .hist{display:grid;gap:0;max-height:60vh;overflow:auto;margin:0;padding:0;list-style:none}
@@ -240,7 +257,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 مراجعة قبل الحفظ</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 بحث سريع</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -255,7 +272,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
     <button type="button" data-tab="import" class="adm">استيراد الملف</button>
     <button type="button" data-tab="users" class="own">المستخدمين والصلاحيات</button>
   </nav>
-  <div class="who"><button type="button" id="meBtn" aria-haspopup="menu" aria-expanded="false"><span class="rIc" id="meRole" aria-hidden="true"></span><span id="meName"></span><span class="car" aria-hidden="true">▾</span></button>
+  <div class="who"><button type="button" id="kpBtn" title="بحث سريع عن حجز من أي صفحة (Ctrl+K)" aria-label="بحث سريع عن حجز">🔍<span class="kpk">Ctrl+K</span></button><button type="button" id="meBtn" aria-haspopup="menu" aria-expanded="false"><span class="rIc" id="meRole" aria-hidden="true"></span><span id="meName"></span><span class="car" aria-hidden="true">▾</span></button>
     <div class="meMenu" id="meMenu" role="menu" hidden><div class="mmHead"><b id="meName2"></b><span id="meRoleTxt"></span></div><button type="button" role="menuitem" id="chgPw">🔑 كلمة السر</button><button type="button" role="menuitem" id="darkTgl">🌙 الوضع الليلي</button><button type="button" role="menuitem" id="logout">↩ خروج</button></div></div>
 </div></header>
 
@@ -707,6 +724,11 @@ body.inrec .band{display:none}
 <div id="rpModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpTitle"><div class="rpbox"><div class="rphead"><b id="rpTitle">تجهيز الرد</b><span class="mute" id="rpWho"></span><button type="button" class="sec" id="rpClose" aria-label="قفل">✕ قفل</button></div><div id="mReply"></div></div></div>
 <div id="remind" hidden role="alertdialog" aria-labelledby="remT"><div class="rmi">🔔</div><div class="rmb"><b id="remT"></b><p id="remP"></p><div class="row"><button type="button" class="acc" id="remX">نزّل Excel</button><button type="button" class="sec" id="remPdf">PDF</button><button type="button" class="sec" id="remOk">تمام، اتعمل</button><button type="button" class="sec" id="remLater">فكّرني بعد ساعة</button></div><a href="#" id="remNotif" hidden>فعّل إشعارات المتصفح كمان</a></div></div>
 <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="عرض المرفق"><div class="vbox"><div class="vbar"><b id="vName"></b><button type="button" class="acc" id="vPrint">طباعة</button><button type="button" class="sec" id="vDown">تنزيل</button><button type="button" class="sec" id="vClose">قفل</button></div><div class="vbody" id="vBody"></div></div></div>
+<div id="kp" hidden role="dialog" aria-modal="true" aria-label="بحث سريع عن حجز"><div class="kpbox">
+  <div class="kpin"><span aria-hidden="true">🔍</span><input type="search" id="kpQ" placeholder="اكتب اسم أو كود حجز أو رقم قومي أو رقم عملية…" autocomplete="off" aria-label="بحث سريع" aria-controls="kpL"><kbd>Esc</kbd></div>
+  <div id="kpL" role="listbox" class="kpl"></div>
+  <div class="kpf mute">↑↓ للتنقل · Enter للفتح · Esc للقفل</div>
+</div></div>
 <div id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT"><div class="box" id="dlgBox">
   <h3 id="dlgT"></h3><div id="dlgB"></div><div class="btns" id="dlgBtns"></div>
 </div></div>
@@ -1474,7 +1496,7 @@ async function enter(){
 /* ---------- التنقل بين الشاشات ---------- */
 let view = 'search';
 function openView(v){
-  view = v;
+  view = v; if (v !== 'rec' && typeof kpBack !== 'undefined') kpBack = null;
   for (const x of ['search','rec','reports','mail','forms','att','bank','stats','import','users']) $('#v-' + x).hidden = x !== v;
   document.body.classList.toggle('inrec', v === 'rec');
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === (v === 'rec' ? 'search' : v)));
@@ -1921,7 +1943,7 @@ async function leaveRecordOk(){
 $('#rSave').addEventListener('click', save);
 $('#rUndo').addEventListener('click', () => renderRecord());
 document.addEventListener('keydown', e => { if (view === 'rec' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } });
-$('#rBack').addEventListener('click', async () => { if (await leaveRecordOk()) { openView('search'); renderResults(); $('#sq').focus(); $('#sq').select(); } });
+$('#rBack').addEventListener('click', async () => { if (kpBack && kpBack !== 'search' && await leaveRecordOk()) { const v = kpBack; kpBack = null; openView(v); return; } kpBack = null; if (await leaveRecordOk()) { openView('search'); renderResults(); $('#sq').focus(); $('#sq').select(); } });
 async function step(d){
   if (!(await leaveRecordOk())) return;
   let i = recIdx + d;
@@ -2953,6 +2975,47 @@ function confetti(){
 function setDark(on){ document.documentElement.classList.toggle('dark', on); lsSet('dark', on ? '1' : '0'); const b = $('#darkTgl'); if (b) b.textContent = on ? '☀️ الوضع العادي' : '🌙 الوضع الليلي'; }
 setDark(lsGet('dark') === '1');
 $('#darkTgl').addEventListener('click', () => { setDark(!document.documentElement.classList.contains('dark')); meMenu(false); });
+/* ===================== Ctrl+K: بحث سريع عن حجز من أي صفحة ===================== */
+let kpRows = [], kpSel = 0, kpSeq = 0, kpT = null, kpBack = null, kpPrev = null;
+function kpOpen(){ if (!me) return; kpPrev = document.activeElement; $('#kp').hidden = false; const q = $('#kpQ'); q.value = ''; kpRows = []; kpRender(); q.focus(); }
+function kpClose(){ $('#kp').hidden = true; kpPrev?.focus?.(); }
+function kpRender(){
+  const L = $('#kpL'), q = $('#kpQ').value.trim();
+  if (!q) { L.innerHTML = '<div class="kpe">ابدأ اكتب… (اسم، كود حجز، رقم قومي، رقم عملية، إيميل)</div>'; return; }
+  if (!kpRows.length) { L.innerHTML = '<div class="kpe">مفيش حجز بالكلام ده.</div>'; return; }
+  L.innerHTML = kpRows.map((r, i) => `<div class="kpi" role="option" id="kpo${i}" data-i="${i}" aria-selected="${i === kpSel}"><b>${esc(r.citizen || '(من غير اسم)')}</b><small><span class="ltr">م ${r.row_no} · ${esc(String(r.booking_code || '').split('/')[0])}${r.national_id ? ' · ' + esc(r.national_id) : ''}</span></small><span class="t">${r.request_type ? `<span class="chip y">${esc(r.request_type)}</span>` : ''}</span></div>`).join('');
+  $('#kpQ').setAttribute('aria-activedescendant', 'kpo' + kpSel);
+  $('#kpo' + kpSel)?.scrollIntoView({ block: 'nearest' });
+}
+async function kpSearch(){
+  const my = ++kpSeq, words = norm($('#kpQ').value).replace(/[%*_\\,()"']/g, ' ').split(/\s+/).filter(Boolean);
+  if (!words.length) { kpRows = []; kpRender(); return; }
+  let q = sb.from('bk_bookings').select('id,row_no,citizen,national_id,booking_code,request_type');
+  for (const w of words) q = q.ilike('search_text', '%' + w + '%');
+  const { data } = await q.order('row_no').limit(10);
+  if (my !== kpSeq) return;
+  kpRows = data || []; kpSel = 0; kpRender();
+}
+async function kpGo(i){
+  const r = kpRows[i]; if (!r) return;
+  if (view === 'rec' && !(await leaveRecordOk())) return;
+  const { data, error } = await sb.from('bk_bookings').select(ALL_FIELDS).eq('id', r.id).single();
+  if (error) { toast('خطأ: ' + error.message); return; }
+  if (view !== 'rec') kpBack = view;
+  kpClose(); rec = data; recIdx = sRows.findIndex(x => x.id === r.id); renderRecord(); openView('rec'); window.scrollTo(0, 0);
+  if (kpBack && kpBack !== 'search') toast('«رجوع» هيرجعك للصفحة اللي كنت فيها');
+}
+$('#kpBtn').addEventListener('click', kpOpen);
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K' || e.code === 'KeyK')) { e.preventDefault(); $('#kp').hidden ? kpOpen() : kpClose(); } });
+$('#kpQ').addEventListener('input', () => { clearTimeout(kpT); kpT = setTimeout(kpSearch, 200); });
+$('#kpQ').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); if (kpRows.length) { kpSel = (kpSel + 1) % kpRows.length; kpRender(); } }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); if (kpRows.length) { kpSel = (kpSel - 1 + kpRows.length) % kpRows.length; kpRender(); } }
+  else if (e.key === 'Enter') { e.preventDefault(); kpGo(kpSel); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kpClose(); }
+});
+$('#kpL').addEventListener('click', e => { const it = e.target.closest('.kpi'); if (it) kpGo(+it.dataset.i); });
+$('#kp').addEventListener('click', e => { if (e.target.id === 'kp') kpClose(); });
 /* ===================== مشاركة ملخص الحجز على واتساب ===================== */
 $('#rBkWa').addEventListener('click', () => {
   if (!rec) return;
