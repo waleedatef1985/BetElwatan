@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 إيميل جديد للعميل</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 نص الرد</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -267,7 +267,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 إيميل جديد للعميل</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 نص الرد</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -4401,7 +4401,8 @@ $('#v-rec').addEventListener('change', e => { const c = e.target.closest('#p10Bo
 const RP_P11 = 'bayt_waten11@mhud.gov.eg';
 const RP_TXT = {
   inst: () => 'تم الاطلاع على الطلب المقدم منكم بشان طلب تحويل المبلغ الزائد عن الحجز المؤكد لكم بالمرحلة (11) تحت حساب اقساط قطعة الارض الواردة بطلبكم .\nوسيتم موافاة سيادتكم برقم الخطاب الصادر للشئون المالية وجهاز المدينة فور التوقيع . يرجى متابعة الايميل',
-  fi: (d, nm = 'الاستثمار الاجنبى') => `تم تحويل المبلغ من حساب بيت الوطن من كود حجز ( ${d.fromCode || '          '} ) ببطاقة رقم ( ${d.card || '          '} ) علما بأن المبلغ يوجد عدد ( ${d.count || '  '} ) حوالات  الى حساب ${nm}  بكود حجز ( ${d.toCode || '          '} )`,
+  /* لو مفيش رقم بطاقة أو كود محول له، الجملة بتتكتب من غيرهم بدل الأقواس الفاضية */
+  fi: (d, nm = 'الاستثمار الاجنبى') => `تم تحويل المبلغ من حساب بيت الوطن من كود حجز ( ${d.fromCode || '          '} )${d.card ? ` ببطاقة رقم ( ${d.card} )` : ''} علما بأن المبلغ يوجد عدد ( ${d.count || '  '} ) ${+d.count === 1 ? 'حوالة' : 'حوالات'} الى حساب ${nm}${d.toCode ? ` بكود حجز ( ${d.toCode} )` : nm === 'الاستثمار الاجنبى' ? ' لسداد أقساط الاستثمار الأجنبى' : ''}`,
   bm: d => RP_TXT.fi(d, 'بيتك فى مصر')
 };
 const RP_P11TXT = {
