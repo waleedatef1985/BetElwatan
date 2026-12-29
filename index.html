@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 الفورمة بمبلغ كل عملية 2</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 الفورمة بمبلغ كل عملية 3</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -267,7 +267,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 الفورمة بمبلغ كل عملية 2</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 الفورمة بمبلغ كل عملية 3</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -2191,12 +2191,34 @@ async function opAmountMap(rows, say){
   const ops = [...new Set(rows.flatMap(r => OPK.map(k => bankSan(r[k]))).filter(Boolean))], by = new Map();
   for (let i = 0; i < ops.length; i += 200) {
     say?.(`بيجيب مبالغ العمليات… ${Math.min(i + 200, ops.length)}/${ops.length}`);
-    const { data, error } = await sb.from('bk_bank_tx').select('op_no,amount,tx_date,value_date,name').in('op_no', ops.slice(i, i + 200)).limit(5000);
-    if (error) throw error;
-    for (const b of data || []) { const k = String(b.op_no); if (!by.has(k)) by.set(k, []); by.get(k).push(b); }
+    for (let off = 0; ; off += 1000) {   // السيرفر بيرجّع 1000 سطر بالكتير في المرة
+      const { data, error } = await sb.from('bk_bank_tx').select('id,op_no,amount,tx_date,value_date,name').in('op_no', ops.slice(i, i + 200)).order('id').range(off, off + 999);
+      if (error) throw error;
+      for (const b of data || []) { const k = String(b.op_no); if (!by.has(k)) by.set(k, []); by.get(k).push(b); }
+      if (!data || data.length < 1000) break;
+    }
   }
   const out = new Map();
   for (const r of rows) out.set(r.id, OPK.map((k, i) => { const op = bankSan(r[k]); if (!op || !by.has(op)) return null; const xs = bankPick(by.get(op), r[TDK[i]], r[TNK[i]]); return xs.length ? Number(xs[0].amount) : null; }));
+  /* العمليات اللي مش في كشوف البنك (فترات قديمة مش مرفوعة): ناخد مبلغها من استمارة المرحلة 11 اللي العميل بعتها */
+  const miss = rows.filter(r => OPK.some((k, i) => r[k] && out.get(r.id)[i] == null));
+  const opKey = s => String(s ?? '').replace(/\D/g, '').replace(/^0+/, '');
+  for (let i = 0; i < miss.length; i += 100) {
+    say?.(`بيكمّل المبالغ من الاستمارات… ${Math.min(i + 100, miss.length)}/${miss.length}`);
+    const { data } = await sb.from('bk_forms_latest').select('form_booking_id,sent_at,form').in('form_booking_id', miss.slice(i, i + 100).map(r => r.id)).order('sent_at', { ascending: false });
+    const fm = new Map(); for (const f of data || []) if (!fm.has(f.form_booking_id)) fm.set(f.form_booking_id, f.form);
+    for (const r of miss.slice(i, i + 100)) {
+      const lines = fm.get(r.id)?.lines || [], a = out.get(r.id);
+      OPK.forEach((k, j) => { if (!r[k] || a[j] != null) return; const l = lines.find(x => opKey(x.op) && opKey(x.op) === opKey(r[k])); if (l && l.amount != null && !isNaN(Number(l.amount))) a[j] = Number(l.amount); });
+    }
+  }
+  /* لو فاضل عملية واحدة بس من غير مبلغ: مبلغها = المبلغ المطلوب − مجموع باقي العمليات */
+  for (const r of rows) {
+    const a = out.get(r.id), gap = OPK.map((k, i) => r[k] && a[i] == null ? i : -1).filter(i => i >= 0);
+    if (gap.length !== 1) continue;
+    const req = Number(r.required_amount ?? r.transferred_amount), got = a.reduce((s, v) => s + (v || 0), 0);
+    if (!isNaN(req) && req - got > 0.5) a[gap[0]] = Math.round((req - got) * 100) / 100;
+  }
   return out;
 }
 /* «رقم العملية — المبلغ» لكل حوالة في الحجز، سطر لكل عملية */
