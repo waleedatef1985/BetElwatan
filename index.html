@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 إعادة الإرسال 3</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 مبالغ الحوالات</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 إعادة الإرسال 3</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 مبالغ الحوالات</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -1163,7 +1163,10 @@ async function buildFiDocx(kind, d){
   const [ROW, DOC, B64] = kind === 'bm' ? [BM_DOCX_ROW, BM_DOCX_DOC.replace('{{OUTP}}', /_out$/.test(v) ? BM_OUT_P : ''), BM_DOCX_B64] : v === 'jd_out' || v === 'jd' ? [FI_JD_ROW, FI_JD_DOC.replace('{{OUTP}}', v === 'jd_out' ? FI_JD_OUT_P : ''), FI_JD_B64] : v === 'inst_out' ? [FI_DOCX_ROW, addOut(FI_DOCX_DOC), FI_DOCX_B64] : [FI_DOCX_ROW, FI_DOCX_DOC, FI_DOCX_B64];
   const xe = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const ta = d.toAmts || toAmounts(rp?.bk);
-  const lines = [...(d.lines2 || []), ...(d.lines3 || [])].map((l, i) => ta[i] != null ? { ...l, amount: ta[i] } : l);
+  const tl0 = [...(d.lines2 || []), ...(d.lines3 || [])];
+  // مبلغ المحول له بيتحط مكان مبلغ الحوالة بس لو فيه مبلغ لكل حوالة — لو مبلغ واحد (إجمالي) وفيه كذا حوالة نسيب مبالغ البنك زي ما هي
+  const taN = ta.filter(v => v != null).length;
+  const lines = taN && taN >= tl0.length ? tl0.map((l, i) => ta[i] != null ? { ...l, amount: ta[i] } : l) : tl0;
   const rows = (lines.length ? lines : [{}]).map(l => ROW.replace('{{C0}}', xe(l.code || '')).replace('{{C1}}', xe(l.amount != null && l.amount !== '' ? fmt(fxNum(l.amount)) : '')).replace('{{C2}}', xe(l.op || '')).replace('{{C3}}', xe(dateTxt(l.date)))).join('');
   const total = lines.reduce((s, l) => s + (fxNum(l.amount) || 0), 0);
   const doc = DOC.replace('{{BNAME}}', xe(d.name || rp?.bk?.citizen || '')).replace('{{TNAME}}', xe(d.tname ?? bmToNames(rp?.bk))).replace('{{ONO}}', xe(d.outNo || '          ')).replace('{{ODATE}}', xe(d.outDate || '          ')).replace('{{TOCODE}}', xe(d.toCode ? ' ' + d.toCode + ' ' : '       ')).replace('{{ROWS}}', rows).replace('{{TOTAL}}', xe(lines.length ? fmt(Math.round(total * 100) / 100) : '')).replace('{{LAND}}', xe((kind === 'bm' ? (s => s) : fiLandClean)(d.land || (kind === 'bm' ? bmLandTxt(rp?.bk, d.toCode) : fiLandTxt(rp?.bk, d.toCode, /^jd/.test(v) ? 'jd' : 'inst')))).replace(/\r?\n/g, '</w:t><w:br/><w:t xml:space="preserve">')).replace('{{KIND}}', xe(FORM_TITLE[kind] === 'الاستثمار الأجنبي' ? 'الاستثمار الأجنبى' : FORM_TITLE[kind]));
