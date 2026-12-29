@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 الإجمالي من المحول له 2</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 قايمة المستخدم</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -103,7 +103,18 @@ header.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding
 nav.tabs{display:flex;flex-wrap:wrap;gap:0;flex:1;min-width:0}
 nav.tabs button{background:none;color:#ffffffb0;border-radius:0;border-bottom:3px solid transparent;padding:8px 10px;flex:none;font-size:14px;min-height:40px}
 nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--acc)}
-.who{display:flex;gap:8px;align-items:center;font-size:13px;flex:none}
+.who{display:flex;gap:8px;align-items:center;font-size:13px;flex:none;position:relative}
+#meBtn{display:flex;align-items:center;gap:6px;max-width:220px}
+#meName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rIc{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc);font-size:13px;line-height:1;flex:none}
+.car{opacity:.7;font-size:11px}
+.meMenu{position:absolute;top:calc(100% + 6px);left:0;min-width:190px;background:#fff;color:var(--ink);border-radius:10px;box-shadow:0 8px 24px #0003;padding:6px;display:grid;gap:2px;z-index:50}
+.meMenu[hidden]{display:none}
+.mmHead{display:grid;gap:2px;padding:8px 10px 10px;border-bottom:1px solid #0001;margin-bottom:4px}
+.mmHead span{font-size:12px;color:#666}
+.meMenu button{background:none;border:0;color:var(--ink);text-align:right;padding:9px 10px;border-radius:8px;min-height:38px;font-size:14px}
+.meMenu button:hover,.meMenu button:focus-visible{background:#0000000d}
+@media (max-width:700px){#meName,.car{display:none}#meBtn{padding:4px}.who{position:absolute;top:8px;left:12px}header.top .wrap{position:relative}nav.tabs{padding-left:46px}}
 .badge{background:var(--acc);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .who button{background:transparent;border:1px solid #ffffff55;min-height:32px;padding:3px 10px;font-size:13px}
 main{padding-block:16px 40px}
@@ -127,7 +138,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 الإجمالي من المحول له 2</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 قايمة المستخدم</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -142,7 +153,8 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
     <button type="button" data-tab="import" class="adm">استيراد الملف</button>
     <button type="button" data-tab="users" class="own">المستخدمين والصلاحيات</button>
   </nav>
-  <div class="who"><span id="meName"></span><span class="badge" id="meRole"></span><button type="button" id="chgPw">كلمة السر</button><button type="button" id="logout">خروج</button></div>
+  <div class="who"><button type="button" id="meBtn" aria-haspopup="menu" aria-expanded="false"><span class="rIc" id="meRole" aria-hidden="true"></span><span id="meName"></span><span class="car" aria-hidden="true">▾</span></button>
+    <div class="meMenu" id="meMenu" role="menu" hidden><div class="mmHead"><b id="meName2"></b><span id="meRoleTxt"></span></div><button type="button" role="menuitem" id="chgPw">🔑 كلمة السر</button><button type="button" role="menuitem" id="logout">↩ خروج</button></div></div>
 </div></header>
 
 <main class="wrap">
@@ -1341,7 +1353,7 @@ async function enter(){
   if (me.must_change_password) { showPw(true); return; }
   if (isAdmin()) { const r = await sb.from('profiles').select('id,email,full_name,role').order('full_name'); if (!r.error) profiles = r.data; }
   $('#meName').textContent = me.full_name || me.email;
-  $('#meRole').textContent = isOwner() ? 'المالك' : isAdmin() ? 'أدمن' : 'مستخدم';
+  { const rt = isOwner() ? 'المالك' : isAdmin() ? 'أدمن' : 'مستخدم'; $('#meRole').textContent = isOwner() ? '👑' : isAdmin() ? '🛡' : '👤'; $('#meRoleTxt').textContent = rt; $('#meBtn').title = (me.full_name || me.email) + ' — ' + rt; $('#meName2').textContent = me.full_name || me.email; }
   document.querySelectorAll('.adm').forEach(b => b.hidden = !isAdmin());
   document.querySelectorAll('.own').forEach(b => b.hidden = !isOwner());
   show('app');
@@ -2742,7 +2754,12 @@ $('#pwForm').addEventListener('submit', async e => {
   if (pwForced) await enter(); else show('app');
 });
 $('#pwCancel').addEventListener('click', () => show('app'));
-$('#chgPw').addEventListener('click', () => showPw(false));
+$('#chgPw').addEventListener('click', () => { meMenu(false); showPw(false); });
+/* قايمة المستخدم (كلمة السر + خروج) */
+function meMenu(open) { $('#meMenu').hidden = !open; $('#meBtn').setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) $('#chgPw').focus(); }
+$('#meBtn').addEventListener('click', e => { e.stopPropagation(); meMenu($('#meMenu').hidden); });
+document.addEventListener('click', e => { if (!$('#meMenu').hidden && !e.target.closest('.who')) meMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#meMenu').hidden) { meMenu(false); $('#meBtn').focus(); } });
 
 /* ===== البريد ===== */
 let mBoxes = [], mBox = 0, mPage = 0, mTotal = 0, mRows = [], mCur = null, mDir = 'in';
