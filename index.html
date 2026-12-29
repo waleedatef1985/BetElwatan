@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 نموذج بيتك الأخير</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 تحديث البيانات</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 نموذج بيتك الأخير</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 تحديث البيانات</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -257,7 +257,7 @@ body.inrec .band{display:none}
 .rbox label{display:grid;gap:6px;font-weight:700;font-size:14px;color:var(--mute)}
 </style>
 <div class="panel" id="v-reports" hidden>
-  <div class="head"><div><p class="mute" style="margin:0">كل الأرقام محسوبة من الحجوزات اللي في المنظومة دلوقتي — اضغط على أي نوع طلب عشان تنزّل تقريره</p><h2>الداشبورد حسب نوع الطلب</h2></div><div class="row sp"><button type="button" class="acc" id="tOutUp" title="ملف Excel فيه كود الحجز أو الرقم القومى ورقم الصادر وتاريخه — كل حجز بياخد رقمه">⬆ رفع ملف رقم الصادر</button><input type="file" id="tOutFile" accept=".xlsx,.xls,.csv" hidden><button type="button" class="sec" id="dReload">تحديث</button></div></div>
+  <div class="head"><div><p class="mute" style="margin:0">كل الأرقام محسوبة من الحجوزات اللي في المنظومة دلوقتي — اضغط على أي نوع طلب عشان تنزّل تقريره</p><h2>الداشبورد حسب نوع الطلب</h2></div><div class="row sp"><button type="button" class="acc" id="tOutUp" title="ملف Excel بنفس أسماء أعمدة الحجز وفيه كود الحجز أو الرقم القومى — كل قيمة بتروح مكانها في حجزها (زي رقم الصادر وتاريخه، المحول له، المساحة…)">⬆ تحديث البيانات</button><input type="file" id="tOutFile" accept=".xlsx,.xls,.csv" hidden><button type="button" class="sec" id="dReload">تحديث</button></div></div>
   <div class="tiles" id="dTiles"></div>
   <div class="tiles" id="dTypes" style="grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))"></div>
   <div class="charts">
@@ -1782,84 +1782,120 @@ async function outNotifyMany(list){
   }
   toast(`✓ اتسجل ${fmtInt(n)} إيميل للإرسال${bad ? ` — ${fmtInt(bad)} ما اتسجلوش` : ''} — بيطلعوا من الشاشة السودا دلوقتي`);
 }
-async function outUpload(file){
+/* ---------- «تحديث البيانات»: أي ملف Excel فيه أعمدة من أعمدة الحجز — كل قيمة بتروح مكانها في حجزها ---------- */
+const UP_ALIAS = { 'المنطقه': 'area_status', 'القطعه/ الوحده': 'plot_no', 'البريد الالكتروني للحاجز': 'email', 'المدينه المحول له': 'to_city', 'المنطقه المحول له': 'to_area', 'القطعه / الوحده': 'to_unit', 'البريد الالكتروني المحول له': 'to_email', 'المساحه': 'area', 'الايميل': 'email', 'البريد الالكتروني': 'email' };
+const upKey = s => norm(String(s ?? '')).replace(/\s+/g, ' ').trim();
+function upColsFor(hk){
+  /* الأعمدة اللي اسمها كده (لو المحول له/التحويل متكرر بيرجعوا مترتبين 1، 2، 3…) */
+  const byLabel = COLS.filter(c => upKey(label(c)) === hk);
+  if (byLabel.length) return byLabel.sort((a, b) => (a.n || 1) - (b.n || 1));
+  const k = UP_ALIAS[hk]; if (!k) return [];
+  return COLS.filter(c => c.k === k || (c.multi && c.k.replace(/_\d+$/, '') === k)).sort((a, b) => (a.n || 1) - (b.n || 1));
+}
+async function dataUpload(file){
   const btn = $('#tOutUp'), l0 = btn.textContent; btn.disabled = true; btn.textContent = 'بيقرا الملف…';
   try {
-    const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array', cellDates: false });
-    const H = s => norm(s).replace(/\s+/g, ' ').trim();
-    const rows = []; let gNo = '', gDate = null, cols = null;
+    const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array', cellNF: true });
+    const recs = []; let colsSeen = [];
     for (const sn of wb.SheetNames) {
       const ws = wb.Sheets[sn]; if (!ws?.['!ref']) continue;
       const rg = XLSX.utils.decode_range(ws['!ref']), cell = (r, c) => ws[XLSX.utils.encode_cell({ r, c })];
-      /* سطر العناوين */
-      let hr = -1, map = {};
+      let hr = -1, cmap = [];
       for (let r = rg.s.r; r <= Math.min(rg.e.r, rg.s.r + 12) && hr < 0; r++) {
-        const m = {};
+        const occ = {}, m = [];
         for (let c = rg.s.c; c <= rg.e.c; c++) {
-          const t = H(cell(r, c)?.v ?? ''); if (!t) continue;
-          if (/رقم الصادر|^الصادر$|^رقم صادر/.test(t) && m.no == null) m.no = c;
-          else if (/تاريخ الصادر|تاريخ صادر/.test(t) && m.date == null) m.date = c;
-          else if (/كود الحجز|^الكود$/.test(t) && !/محول/.test(t) && m.code == null) m.code = c;
-          else if (/الرقم القومي|رقم قومي|القومي/.test(t) && !/محول/.test(t) && m.nid == null) m.nid = c;
-          else if (/^اسم الحاجز|^المواطن$|^الاسم$|اسم المواطن/.test(t) && m.name == null) m.name = c;
-          /* رقم وتاريخ مكتوبين مرة واحدة فوق: «صادر رقم 945 بتاريخ 24/12/2026» */
-          const g = /صادر\s*(?:رقم)?\s*[:(]?\s*(\d{2,6})/.exec(t); if (g && !gNo) gNo = g[1];
+          const hk = upKey(cell(r, c)?.v); if (!hk) continue;
+          const cs = upColsFor(hk); if (!cs.length) continue;
+          const i = occ[hk] = (occ[hk] ?? -1) + 1;          // نفس العنوان متكرر = المحول له 1، 2، …
+          m.push({ c, cols: cs, i, hk });
         }
-        if (m.code != null || m.nid != null) { hr = r; map = m; }
+        if (m.some(x => x.cols[0].k === 'booking_code' || x.cols[0].k === 'national_id')) { hr = r; cmap = m; }
       }
       if (hr < 0) continue;
-      cols = cols || map;
+      colsSeen = colsSeen.concat(cmap.map(x => x.hk));
       for (let r = hr + 1; r <= rg.e.r; r++) {
-        const v = c => c == null ? '' : String(cell(r, c)?.w ?? cell(r, c)?.v ?? '').trim();
-        const code = norm(v(map.code)).split('/')[0].replace(/\s/g, ''), nid = norm(v(map.nid)).replace(/\D/g, '');
+        const vals = {};
+        for (const x of cmap) {
+          const cl = cell(r, x.c); if (!cl || cl.v == null || String(cl.v).trim() === '') continue;
+          const t = x.cols[0].t, v = t === 'num' ? cellNum(cl) : t === 'date' ? cellDate(cl) : cellText(cl);
+          if (v === undefined || v === null || v === '') continue;
+          (vals[x.hk] = vals[x.hk] || []).push({ v, i: x.i, cols: x.cols });
+        }
+        const code = norm(vals['كود الحجز']?.[0]?.v || '').split('/')[0].replace(/\s/g, ''), nid = norm(vals[upKey('الرقم القومى')]?.[0]?.v || '').replace(/\D/g, '');
         if (!code && !nid) continue;
-        rows.push({ sheet: sn, r: r + 1, code, nid, name: v(map.name), no: norm(v(map.no)).replace(/\.0$/, ''), date: map.date != null ? cellDate(cell(r, map.date)) || null : null });
+        recs.push({ sheet: sn, r: r + 1, code, nid, vals });
       }
     }
-    if (!rows.length) { await ask('مش لاقي الحجوزات في الملف', '<p style="margin:0">لازم الملف يكون فيه عمود <b>كود الحجز</b> أو <b>الرقم القومى</b> (في سطر العناوين).</p>', [{ t: 'حاضر', v: 'ok' }]); return; }
-    /* لو مفيش عمود لرقم الصادر أو تاريخه: نسأل عليهم مرة واحدة لكل الملف */
-    if (rows.some(x => !x.no) || rows.some(x => !x.date)) {
-      const ok = await ask('رقم الصادر وتاريخه', `<p style="margin:0 0 8px">الملف فيه ${fmtInt(rows.length)} حجز${rows.every(x => !x.no) ? '، ومفيهوش عمود «رقم الصادر»' : ''}${rows.every(x => !x.date) ? '، ومفيهوش «تاريخ الصادر»' : ''}. اكتبهم هنا وهيتحطوا على الحجوزات اللي ناقصاهم:</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="f"><span>رقم الصادر</span><input type="text" id="ouNo" value="${esc(gNo)}" dir="ltr"></label><label class="f"><span>تاريخ الصادر</span><input ${DATE_IN} id="ouDate" value="${esc(todayTxt())}"></label></div>`,
-        [{ t: 'كمّل', v: 'go' }, { t: 'إلغاء', v: 'no' }]);
-      if (ok !== 'go') return;
-      const no = $('#ouNo').value.trim(), dt = dmyToIso($('#ouDate').value);
-      rows.forEach(x => { if (!x.no) x.no = no; if (!x.date) x.date = dt; });
-    }
+    if (!recs.length) { await ask('مش لاقي الحجوزات في الملف', '<p style="margin:0">لازم الملف يكون فيه سطر عناوين بنفس أسماء أعمدة الحجز، وفيه <b>كود الحجز</b> أو <b>الرقم القومى</b>.</p>', [{ t: 'حاضر', v: 'ok' }]); return; }
     btn.textContent = 'بيدوّر على الحجوزات…';
-    const fs = 'id,row_no,citizen,booking_code,national_id,outgoing_no,outgoing_date,request_type';
-    const codes = [...new Set(rows.map(x => x.code).filter(Boolean))], nids = [...new Set(rows.map(x => x.nid).filter(Boolean))], found = new Map();
+    const codes = [...new Set(recs.map(x => x.code).filter(Boolean))], nids = [...new Set(recs.map(x => x.nid).filter(Boolean))], found = new Map();
     const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
-    for (const c of chunk(codes, 60)) { const { data } = await sb.from('bk_bookings').select(fs).or(c.map(x => `booking_code.eq.${x},booking_code.like.${x}/*`).join(',')); (data || []).forEach(b => found.set(b.id, b)); }
-    for (const c of chunk(nids, 100)) { const { data } = await sb.from('bk_bookings').select(fs).in('national_id', c); (data || []).forEach(b => found.set(b.id, b)); }
+    for (const c of chunk(codes, 60)) { const { data } = await sb.from('bk_bookings').select(ALL_FIELDS).or(c.map(x => `booking_code.eq.${x},booking_code.like.${x}/*`).join(',')); (data || []).forEach(b => found.set(b.id, b)); }
+    for (const c of chunk(nids, 100)) { const { data } = await sb.from('bk_bookings').select(ALL_FIELDS).in('national_id', c); (data || []).forEach(b => found.set(b.id, b)); }
     const all = [...found.values()], cOf = b => String(b.booking_code || '').split('/')[0].trim();
-    const plan = rows.map(x => {
+    /* نجمّع سطور كل حجز (ملف A3 بيكرر الحجز سطر لكل تحويل) */
+    const groups = new Map(), miss = [], many = [];
+    for (const x of recs) {
       let ms = x.code ? all.filter(b => cOf(b) === x.code) : [];
       if (!ms.length && x.nid) ms = all.filter(b => String(b.national_id || '') === x.nid);
-      const b = ms.length === 1 ? ms[0] : null;
-      const st = !ms.length ? 'miss' : ms.length > 1 ? 'many' : !x.no ? 'nono' : !b.outgoing_no ? 'new' : String(b.outgoing_no) === x.no && String(b.outgoing_date || '').slice(0, 10) === (x.date || '') ? 'same' : 'diff';
-      return { ...x, b, st, n: ms.length };
-    });
-    const cnt = k => plan.filter(p => p.st === k).length;
-    const lab = { new: 'هيتحط', diff: 'فيه رقم تاني', same: 'نفس الرقم', miss: 'مش لاقيه', many: 'أكتر من حجز', nono: 'من غير رقم' };
-    const tbl = `<div style="max-height:46vh;overflow:auto"><table class="ftbl"><thead><tr><th>سطر</th><th>الحجز</th><th>كود الحجز</th><th>رقم الصادر</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody>${plan.slice(0, 300).map(p => `<tr><td>${p.r}</td><td>${p.b ? 'م ' + p.b.row_no + ' — ' + esc(p.b.citizen || '') : esc(p.name || '')}</td><td dir="ltr">${esc(p.code || p.nid)}</td><td dir="ltr">${esc(p.no)}${p.st === 'diff' ? ` <span class="mute">(كان ${esc(p.b.outgoing_no)})</span>` : ''}</td><td dir="ltr">${esc(dateTxt(p.date))}</td><td>${lab[p.st]}${p.st === 'many' ? ` (${p.n})` : ''}</td></tr>`).join('')}</tbody></table></div>`;
-    const bt = [{ t: `حطّ الرقم على ${fmtInt(cnt('new'))} حجز`, v: 'new' }];
-    if (cnt('diff')) bt.push({ t: `وغيّر كمان الـ ${fmtInt(cnt('diff'))} اللي فيها رقم تاني`, v: 'all' });
+      if (!ms.length) { miss.push(x); continue; } if (ms.length > 1) { many.push(x); continue; }
+      const b = ms[0]; if (!groups.has(b.id)) groups.set(b.id, { b, rows: [] }); groups.get(b.id).rows.push(x);
+    }
+    const SKIP = new Set(['booking_code', 'national_id', 'extra_amount']);
+    const same = (c, a, b) => c.t === 'num' ? (a == null ? null : Number(a)) === (b == null ? null : Number(b)) : c.t === 'date' ? String(a || '').slice(0, 10) === String(b || '').slice(0, 10) : norm(a ?? '') === norm(b ?? '');
+    const plan = [];
+    for (const { b, rows } of groups.values()) {
+      const set = {};
+      const put = (c, v) => { if (!c || c.calc || SKIP.has(c.k) || c.k in set) return; set[c.k] = v; };
+      /* التحويلات: السطر رقم j للحجز = التحويل j+1 */
+      const toTuples = [];
+      rows.forEach((x, j) => {
+        const tt = {};
+        for (const [hk, arr] of Object.entries(x.vals)) for (const it of arr) {
+          const c0 = it.cols[0];
+          if (['transferor_name', 'operation_number', 'transfer_date'].includes(c0.k) && rows.length > 1) { if (j < 10) put(COLS.find(c => c.k === (j === 0 ? c0.k : `${c0.k}_${j + 1}`)), it.v); }
+          else if (c0.multi === 'to' && it.cols.length > 1 && it.i === 0) { tt[c0.k] = it.v; }
+          else { const c = it.cols[Math.min(it.i, it.cols.length - 1)]; if (j === 0 || !(c.k in set)) put(c, it.v); }
+        }
+        if (Object.keys(tt).length) toTuples.push(tt);
+      });
+      /* المحول لهم: كل مجموعة مختلفة = محول له جديد */
+      const seenT = new Set(); let n = 0;
+      for (const tt of toTuples) { const key = JSON.stringify(Object.entries(tt).sort()); if (seenT.has(key)) continue; seenT.add(key); n++; if (n > 10) break; for (const [k, v] of Object.entries(tt)) put(COLS.find(c => c.k === (n === 1 ? k : `${k}_${n}`)), v); }
+      const ch = [];
+      for (const [k, v] of Object.entries(set)) { const c = COLS.find(x => x.k === k); if (same(c, b[k], v)) continue; ch.push({ k, v, old: b[k], c }); }
+      plan.push({ b, rows, ch });
+    }
+    const fresh = p => p.ch.filter(x => x.old == null || x.old === ''), diff = p => p.ch.filter(x => !(x.old == null || x.old === ''));
+    const nNew = plan.filter(p => fresh(p).length).length, nDiff = plan.filter(p => diff(p).length).length, nSame = plan.filter(p => !p.ch.length).length;
+    const cols = [...new Set(colsSeen)].map(hk => upColsFor(hk)[0]).filter(c => c && !SKIP.has(c.k)).map(label);
+    const fv = x => esc(x.c.t === 'date' ? dateTxt(x.v) : x.c.t === 'num' ? fmt(x.v) : String(x.v));
+    const tbl = `<div style="max-height:44vh;overflow:auto"><table class="ftbl"><thead><tr><th>الحجز</th><th>هيتملى (كان فاضي)</th><th>هيتغيّر (كان فيه قيمة)</th></tr></thead><tbody>${plan.filter(p => p.ch.length).slice(0, 300).map(p => `<tr><td>م ${p.b.row_no} — ${esc(p.b.citizen || '')}</td><td>${fresh(p).map(x => `${esc(label(x.c))}: <b>${fv(x)}</b>`).join('<br>')}</td><td>${diff(p).map(x => `${esc(label(x.c))}: <b>${fv(x)}</b> <span class="mute">(كان ${esc(x.c.t === 'date' ? dateTxt(x.old) : String(x.old))})</span>`).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`;
+    const bt = [];
+    if (nNew) bt.push({ t: `املا الفاضي بس (${fmtInt(nNew)} حجز)`, v: 'new' });
+    if (nDiff) bt.push({ t: 'املا الفاضي وغيّر القديم كمان', v: 'all' });
     bt.push({ t: 'إلغاء', v: 'no' });
-    const go = await ask('رفع ملف رقم الصادر', `<p style="margin:0 0 6px">${fmtInt(rows.length)} سطر: <b>${fmtInt(cnt('new'))}</b> هيتحط عليهم الرقم · ${fmtInt(cnt('diff'))} فيهم رقم صادر تاني · ${fmtInt(cnt('same'))} نفس الرقم · ${fmtInt(cnt('miss'))} مش لاقيهم · ${fmtInt(cnt('many'))} الرقم القومي ده ليه أكتر من حجز${cnt('nono') ? ' · ' + fmtInt(cnt('nono')) + ' من غير رقم صادر' : ''}</p>${tbl}`, bt);
+    const go = await ask('تحديث البيانات', `<p style="margin:0 0 4px">الأعمدة اللي اتعرفت: <b>${cols.map(esc).join('، ') || '—'}</b></p>
+      <p style="margin:0 0 6px">${fmtInt(recs.length)} سطر — ${fmtInt(plan.length)} حجز: <b>${fmtInt(nNew)}</b> فيهم خانات فاضية هتتملى · ${fmtInt(nDiff)} فيهم قيم مختلفة · ${fmtInt(nSame)} زي ما هم · ${fmtInt(miss.length)} سطر مش لاقيله حجز · ${fmtInt(many.length)} الرقم القومي ليه أكتر من حجز</p>${tbl}`, bt);
     if (go !== 'new' && go !== 'all') return;
-    const todo = plan.filter(p => p.st === 'new' || (go === 'all' && p.st === 'diff'));
-    if (!todo.length) { toast('مفيش حاجة تتحط'); return; }
-    btn.textContent = 'بيحفظ…'; let n = 0;
-    for (const c of chunk(todo, 200)) { const { data, error } = await sb.rpc('bk_set_outgoing', { p: c.map(p => ({ id: p.b.id, no: p.no, date: p.date || '' })) }); if (error) throw error; n += data || 0; }
-    toast(`✓ اتحط رقم الصادر على ${fmtInt(n)} حجز`);
-    await outNotifyMany(todo.map(p => ({ id: p.b.id, row_no: p.b.row_no, citizen: p.b.citizen, no: p.no, date: p.date })));
-    await ask('خلص', `<p style="margin:0">اتحط رقم الصادر على <b>${fmtInt(n)}</b> حجز${cnt('miss') ? `، و${fmtInt(cnt('miss'))} سطر مالقيتلهمش حجز` : ''}.</p><p class="mute" style="margin:6px 0 0">«آخر تعديل» بتاع الحجوزات ما اتغيّرش، فشغل اليوم في التقارير زي ما هو.</p>`, [{ t: 'تمام', v: 'ok' }]);
+    const items = plan.map(p => ({ p, set: Object.fromEntries((go === 'all' ? p.ch : fresh(p)).map(x => [x.k, x.v])) })).filter(x => Object.keys(x.set).length);
+    if (!items.length) { toast('مفيش حاجة تتحط'); return; }
+    btn.textContent = 'بيحفظ…'; let ok = 0; const errs = [];
+    for (const c of chunk(items, 100)) {
+      const { data, error } = await sb.rpc('bk_bulk_update', { p: c.map(x => ({ id: x.p.b.id, set: x.set })) });
+      if (error) throw error; ok += data?.ok || 0; (data?.errors || []).forEach(e => errs.push(e));
+    }
+    const rowOf = id => (plan.find(p => String(p.b.id) === String(id)) || {}).b?.row_no;
+    await ask('خلص', `<p style="margin:0">اتحدّث <b>${fmtInt(ok)}</b> حجز${errs.length ? ` — و${fmtInt(errs.length)} ما اتحدّثوش:` : '.'}</p>${errs.length ? `<ul style="margin:4px 0 0;padding-inline-start:18px">${errs.slice(0, 20).map(e => `<li>م ${esc(rowOf(e.id) ?? e.id)}: ${esc(/DUPLICATE_OP/.test(e.error) ? 'رقم عملية متسجل في حجز تاني' : e.error)}</li>`).join('')}</ul>` : ''}<p class="mute" style="margin:6px 0 0">«آخر تعديل» بتاع الحجوزات ما اتغيّرش، فشغل اليوم في التقارير زي ما هو.</p>`, [{ t: 'تمام', v: 'ok' }]);
+    /* لو اتحط رقم صادر: نسأل نبعت للعملاء */
+    const bad = new Set(errs.map(e => String(e.id)));
+    const outs = items.filter(x => !bad.has(String(x.p.b.id)) && ('outgoing_no' in x.set || 'outgoing_date' in x.set)).map(x => ({ id: x.p.b.id, row_no: x.p.b.row_no, citizen: x.p.b.citizen, no: String(x.set.outgoing_no ?? x.p.b.outgoing_no ?? ''), date: x.set.outgoing_date ?? x.p.b.outgoing_date })).filter(x => x.no && x.date);
+    if (outs.length) await outNotifyMany(outs);
   } catch (e) { toast('خطأ في الملف: ' + (e.message || e)); }
   finally { btn.disabled = false; btn.textContent = l0; }
 }
 $('#tOutUp').addEventListener('click', () => $('#tOutFile').click());
-$('#tOutFile').addEventListener('change', e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) outUpload(f); });
+$('#tOutFile').addEventListener('change', e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) dataUpload(f); });
 
 { const st = document.createElement('style'); st.textContent = '.tdr{display:inline-flex;flex-direction:column;font-size:12px;color:#667085;gap:2px}.tdr input{min-height:34px;padding:2px 6px;width:auto}#tWork{width:auto;flex:0 0 auto;min-width:0}'; document.head.appendChild(st); }
 const tDSync = () => { const on = !!tRange(); $('#tDClr').hidden = !on; $('#tWork').disabled = on; $('#tWork').title = on ? 'التاريخ المحدد هو اللي شغّال — دوس ✕ عشان ترجع للفترة' : ''; };
