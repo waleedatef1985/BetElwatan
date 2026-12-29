@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 المبلغ المحول له في الخطاب</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 إعادة الإرسال</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 المبلغ المحول له في الخطاب</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 إعادة الإرسال</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -4156,7 +4156,9 @@ async function rpDocsPdf(say){
   const { PDFDocument } = await loadPdfLib();
   const out = await PDFDocument.create(), W = 595.28, Hh = 841.89, mg = 24;
   const addImg = async (bytes, png) => { const im = png ? await out.embedPng(bytes) : await out.embedJpg(bytes); const s = Math.min((W - 2 * mg) / im.width, (Hh - 2 * mg) / im.height, 1); const pg = out.addPage([W, Hh]); pg.drawImage(im, { x: (W - im.width * s) / 2, y: Hh - mg - im.height * s, width: im.width * s, height: im.height * s }); };
-  const addHtml = async (inner, title) => { for (const p of await htmlPages(inner, title)) await addImg(p, true); };
+  /* الصفحات بتتحفظ JPEG عشان الملف يبقى صغير ويتبعت من غير مشاكل */
+  const toJpg = async png => { const im = await createImageBitmap(new Blob([png], { type: 'image/png' })); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0); const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82)); return new Uint8Array(await b.arrayBuffer()); };
+  const addHtml = async (inner, title) => { for (const p of await htmlPages(inner, title)) { try { await addImg(await toJpg(p), false); } catch { await addImg(p, true); } } };
   /* 1) إيميل العميل */
   say?.('بيجهّز إيميل العميل…');
   const { data: mm } = await sb.from('bk_messages').select('id,subject,received_at,sender_email,body_text').eq('id', m.id).maybeSingle();
@@ -4192,15 +4194,20 @@ async function rpDocsPdf(say){
 }
 const rpBoxAddr = () => (mBoxes.find(b => b.id === rp?.m?.mailbox_id) || {}).address || '';
 const rpFile = async () => { const d = rpData(); if (rp.kind === 'inst') return { blob: await instBuild(instVals(rp.bk, rp.m?.sender_email, d.toCode), null), name: `خطاب الأقساط ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; if (rp.kind === 'bm') return { blob: await buildFiDocx('bm', d), name: `خطاب بيتك فى مصر ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; if (rp.kind === 'fi') return { blob: await buildFiDocx('fi', d), name: `خطاب الاستثمار الأجنبى ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; return { blob: await buildReplyForm(rp.kind, d), name: `${'استمارة ' + FORM_TITLE[rp.kind]} ${d.name || ''} ${d.fromCode || ''}.xlsx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; };
-async function rpPoll(ids){
-  const st = $('#rpSendSt'); let left = ids.slice();
+async function rpPoll(ids, sent){
+  const st = $('#rpSendSt'); let left = ids.slice(); const bad = [];
   for (let n = 0; n < 240 && left.length; n++) {
     await new Promise(r => setTimeout(r, n < 60 ? 1000 : 3000));
     const res = await Promise.all(left.map(id => sb.rpc('bk_send_status', { p_id: id })));
-    const bad = res.find(r => r.data?.status === 'error');
-    if (bad) { if (st) st.textContent = 'ما اتبعتش: ' + bad.data.error; return; }
-    left = left.filter((id, i) => res[i].data?.status !== 'done');
+    res.forEach((r, i) => { if (r.data?.status === 'error') bad.push({ id: left[i], error: r.data.error }); });
+    left = left.filter((id, i) => !['done', 'error'].includes(res[i].data?.status));
     if (st) st.textContent = left.length ? 'بيتبعت من Outlook... (لازم جهاز المزامنة يكون شغال)' : '';
+  }
+  if (bad.length) {
+    const who = x => { const p = sent?.find(s => s.id === x.id)?.p; return p ? (p.mode === 'reply' ? 'الرد على العميل' : 'إيميل ' + p.to) : 'إيميل'; };
+    if (st) st.innerHTML = `<span style="color:#b42318">ما اتبعتش: ${bad.map(x => esc(who(x)) + ' (' + esc(x.error || '') + ')').join('، ')}</span>${sent ? ' <button type="button" class="sec" id="rpRetry" style="min-height:30px;padding:2px 10px">🔁 ابعت اللي ما اتبعتش تاني</button>' : ''}`;
+    if (sent) rp.retry = sent.filter(s => bad.some(b => b.id === s.id)).map(s => s.p);
+    return;
   }
   if (!left.length) { if (st) st.textContent = 'اتبعت ✓'; toast('الإيميلات اتبعتت'); }
 }
@@ -4225,6 +4232,11 @@ $('#mRead').addEventListener('click', e => {
 });
 $('#rpModal').addEventListener('click', async e => {
   if (e.target.id === 'rpLoad') { rpLoad(); return; }
+  if (e.target.id === 'rpRetry' && rp?.retry?.length) {
+    e.target.disabled = true; const sent = [], ids = [];
+    for (const x of rp.retry) { const { data, error } = await sb.rpc('bk_send_request', { p: x }); if (error) { $('#rpSendSt').textContent = 'خطأ: ' + error.message; return; } ids.push(data); sent.push({ id: data, p: x }); }
+    $('#rpSendSt').textContent = 'بيتبعت تاني…'; rpPoll(ids, sent); return;
+  }
   if (e.target.id === 'rpDocsDl') { e.preventDefault(); rpSaveTo(); const st = $('#rpSendSt'); try { const dd = await rpDocsPdf(s => { if (st) st.textContent = s; }); if (dd) { download(dd.blob, dd.name); if (st) st.textContent = ''; } } catch (er) { if (st) st.textContent = 'خطأ: ' + (er.message || er); } return; }
   if (e.target.id === 'rpDl') { rpSaveTo(); const f = await rpFile(); download(f.blob, f.name); return; }
   if (e.target.id === 'rpSend' && rp?.bk) {
@@ -4246,11 +4258,12 @@ $('#rpModal').addEventListener('click', async e => {
     rpSaveTo();
     e.target.disabled = true; $('#rpSendSt').textContent = 'بيتسجل...';
     const ids = [];
-    for (const x of mails) { const { data, error } = await sb.rpc('bk_send_request', { p: x }); if (error) { $('#rpSendSt').textContent = 'خطأ: ' + error.message; e.target.disabled = false; return; } ids.push(data); }
+    const sent = [];
+    for (const x of mails) { const { data, error } = await sb.rpc('bk_send_request', { p: x }); if (error) { $('#rpSendSt').textContent = 'خطأ: ' + error.message; e.target.disabled = false; return; } ids.push(data); sent.push({ id: data, p: x }); }
     /* نحفظ الخطاب اللي اتبعت (نوعه وبياناته) عشان يتبعت هو نفسه تاني بعد رقم الصادر */
     if (k === 'inst' && f && !$('#rpTest')?.checked) { const d = rpData(); sb.from('bk_bookings').update({ fi_letter: { kind: 'inst', V: instVals(rp.bk, rp.m?.sender_email, d.toCode), at: new Date().toISOString() } }).eq('id', rp.bk.id).then(() => {}); }
     if ((k === 'fi' || k === 'bm') && f && !$('#rpTest')?.checked) { const d = rpData(); sb.from('bk_bookings').update({ fi_letter: { fiVar: d.fiVar || 'inst', land: d.land || '', tname: d.tname || '', toCode: d.toCode || '', name: d.name || '', lines2: d.lines2, lines3: d.lines3, at: new Date().toISOString() } }).eq('id', rp.bk.id).then(() => {}); }
-    rpPoll(ids);
+    rpPoll(ids, sent);
   }
 });
 
