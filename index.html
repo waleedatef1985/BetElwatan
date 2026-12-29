@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 إيميل المحول له</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 اسم المحول له</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -192,6 +192,7 @@ html.dark .kpi[aria-selected=true]{background:#1c3533}
 .pki{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer}
 .pki[hidden]{display:none}.pki input{width:18px;height:18px;min-height:0}
 .pki:has(input:checked){background:#e7f1ef}html.dark .pki:has(input:checked){background:#1c3533}
+.toTag{font-size:12px;font-weight:700;color:#7a5c00;background:var(--g1bg);border-radius:99px;padding:0 8px;white-space:nowrap}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
 /* ===== سجل الحجز ===== */
 .hist{display:grid;gap:0;max-height:60vh;overflow:auto;margin:0;padding:0;list-style:none}
@@ -266,7 +267,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 إيميل المحول له</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 اسم المحول له</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -934,7 +935,10 @@ const EDIT = COLS.filter(c => c.g !== 2 && !c.calc);
 const ALL_FIELDS = 'id,row_no,' + COLS.map(c => c.k).join(',') + ',updated_at,updated_by,added_at,added_by';
 /* بيانات الحاجز بتتكتب في الحجز الجديد، وتفضل تتعدّل في الحجوزات اللي اتضافت من الموقع */
 const g2Edit = () => !rec.id || !!rec.added_at;
-const LIST_FIELDS = 'id,row_no,citizen,national_id,booking_code,transferred_amount,request_type,' + Array.from({ length: 10 }, (_, i) => i ? `operation_number_${i + 1}` : 'operation_number').join(',') + ',status';
+const LIST_FIELDS = 'id,row_no,citizen,national_id,booking_code,transferred_amount,request_type,' + Array.from({ length: 10 }, (_, i) => i ? `operation_number_${i + 1}` : 'operation_number').join(',') + ',status,' + Array.from({ length: 10 }, (_, i) => 'to_citizen' + (i ? '_' + (i + 1) : '')).join(',');
+/* اسم يظهر للحجز: اسم الحاجز، ولو فاضي اسم المحول له وجنبه «(المحول له)» */
+const toNames = r => Array.from({ length: 10 }, (_, i) => r?.['to_citizen' + (i ? '_' + (i + 1) : '')]).filter(Boolean);
+const bkNameHtml = r => r?.citizen ? esc(r.citizen) : toNames(r).length ? `${esc(toNames(r).join(' / '))} <span class="toTag">(المحول له)</span>` : '<span class="mute">(من غير اسم)</span>';
 const MAX_TR = 10;
 const nk = b => [b, ...Array.from({ length: MAX_TR - 1 }, (_, i) => `${b}_${i + 2}`)];
 const OPK = nk('operation_number'), TNK = nk('transferor_name'), TDK = nk('transfer_date');
@@ -1562,7 +1566,7 @@ async function runSearch(keepPage){
 function renderResults(){
   const P = CONFIG.PAGE_SIZE, pages = Math.max(1, Math.ceil(sTotal / P));
   $('#sCount').textContent = sTotal ? `${fmtInt(sTotal)} حجز` : 'مفيش نتايج';
-  $('#sBody').innerHTML = sRows.map((r, i) => `<tr tabindex="0" data-i="${i}"><td class="oc"><button type="button" class="open" tabindex="-1">افتح ←</button></td><td class="mute">${r.row_no}</td><td><b>${esc(r.citizen)}</b></td><td class="ltr">${esc(r.national_id)}</td><td class="ltr" title="${esc(r.booking_code)}">${esc(String(r.booking_code || '').split('/')[0])}</td><td class="ltr">${fmt(r.transferred_amount)}</td><td>${r.request_type ? `<span class="chip y">${esc(r.request_type)}</span>` : '<span class="mute">—</span>'}</td><td class="ltr">${OPK.filter(k => r[k]).map(k => `<span class="chip ok">${esc(r[k])}</span>`).join(' ') || '<span class="mute">—</span>'}</td><td>${esc(r.status)}</td></tr>`).join('')
+  $('#sBody').innerHTML = sRows.map((r, i) => `<tr tabindex="0" data-i="${i}"><td class="oc"><button type="button" class="open" tabindex="-1">افتح ←</button></td><td class="mute">${r.row_no}</td><td><b>${bkNameHtml(r)}</b></td><td class="ltr">${esc(r.national_id)}</td><td class="ltr" title="${esc(r.booking_code)}">${esc(String(r.booking_code || '').split('/')[0])}</td><td class="ltr">${fmt(r.transferred_amount)}</td><td>${r.request_type ? `<span class="chip y">${esc(r.request_type)}</span>` : '<span class="mute">—</span>'}</td><td class="ltr">${OPK.filter(k => r[k]).map(k => `<span class="chip ok">${esc(r[k])}</span>`).join(' ') || '<span class="mute">—</span>'}</td><td>${esc(r.status)}</td></tr>`).join('')
     || '<tr><td colspan="9" style="padding:24px">مفيش حجوزات بالشروط دي.</td></tr>';
   $('#sPager').innerHTML = pages > 1 ? `<button type="button" class="sec" data-p="-1"${sPage ? '' : ' disabled'}>السابق</button><span class="mute">صفحة ${fmtInt(sPage + 1)} من ${fmtInt(pages)}</span><button type="button" class="sec" data-p="1"${sPage < pages - 1 ? '' : ' disabled'}>التالي</button>` : '';
 }
@@ -1649,7 +1653,7 @@ function fieldHtml(c){
 }
 function renderRecord(){
   for (const m in MULTI) shown[m] = Math.max(1, ...MULTI[m].lists.flatMap(l => l.map((k, i) => rec[k] ? i + 1 : 0)));
-  $('#rTitle').textContent = rec.id ? (rec.citizen || '—') : 'حجز جديد';
+  $('#rTitle').textContent = rec.id ? (rec.citizen || (toNames(rec).length ? toNames(rec).join(' / ') + ' (المحول له)' : '—')) : 'حجز جديد';
   $('#rSub').textContent = rec.id ? `م ${rec.row_no} · كود الحجز ${String(rec.booking_code || '').split('/')[0]}${rec.added_at ? ' · اتضاف من الموقع' : ''}` : 'املا البيانات واضغط حفظ — اسم المواطن لازم';
   $('#rDel').hidden = !rec.id || !isAdmin();
   $('#g2note').textContent = !rec.id ? '' : rec.added_at ? '(تقدر تعدّلها — الحجز ده اتضاف من الموقع)' : '(للعرض بس)';
@@ -2468,7 +2472,7 @@ setInterval(remCheck, 60e3);
 async function pickForReport(rows){
   const mineOk = rows.some(r => 'updated_by' in r);
   const html = `<div class="pk"><div class="pkbar"><input type="search" id="pkQ" placeholder="دوّر في القايمة…" aria-label="دوّر في القايمة"><button type="button" class="sec" id="pkAll">الكل</button><button type="button" class="sec" id="pkNone">ولا حاجة</button>${mineOk ? '<label class="pkme"><input type="checkbox" id="pkMine"> اللي أنا عدّلتها بس</label>' : ''}</div>
-    <div class="pkl" id="pkL">${rows.map((r, i) => `<label class="pki" data-i="${i}" data-me="${r.updated_by === me?.id ? 1 : 0}" data-s="${esc(norm([r.citizen, r.row_no, r.booking_code, r.national_id, r.request_type].join(' ')))}"><input type="checkbox" class="pkc" data-i="${i}" checked><span><b>${esc(r.citizen || '(من غير اسم)')}</b> <small class="mute ltr">م ${r.row_no} · ${esc(String(r.booking_code || '').split('/')[0])}</small></span><span class="mute">${esc(r.request_type || '')}</span><span class="ltr">${r.required_amount == null ? '' : fmt(r.required_amount)}</span></label>`).join('')}</div>
+    <div class="pkl" id="pkL">${rows.map((r, i) => `<label class="pki" data-i="${i}" data-me="${r.updated_by === me?.id ? 1 : 0}" data-s="${esc(norm([r.citizen, ...toNames(r), r.row_no, r.booking_code, r.national_id, r.request_type].join(' ')))}"><input type="checkbox" class="pkc" data-i="${i}" checked><span><b>${bkNameHtml(r)}</b> <small class="mute ltr">م ${r.row_no} · ${esc(String(r.booking_code || '').split('/')[0])}</small></span><span class="mute">${esc(r.request_type || '')}</span><span class="ltr">${r.required_amount == null ? '' : fmt(r.required_amount)}</span></label>`).join('')}</div>
     <p class="mute" style="margin:6px 0 0" id="pkN"></p></div>`;
   const cnt = () => { const n = document.querySelectorAll('#pkL .pkc:checked').length; const el = $('#pkN'); if (el) el.textContent = `اخترت ${n} من ${rows.length} حجز`; };
   const vis = () => [...document.querySelectorAll('#pkL .pki')].filter(x => !x.hidden);
@@ -3018,14 +3022,14 @@ function kpRender(){
   const L = $('#kpL'), q = $('#kpQ').value.trim();
   if (!q) { L.innerHTML = '<div class="kpe">ابدأ اكتب… (اسم، كود حجز، رقم قومي، رقم عملية، إيميل)</div>'; return; }
   if (!kpRows.length) { L.innerHTML = '<div class="kpe">مفيش حجز بالكلام ده.</div>'; return; }
-  L.innerHTML = kpRows.map((r, i) => `<div class="kpi" role="option" id="kpo${i}" data-i="${i}" aria-selected="${i === kpSel}"><b>${esc(r.citizen || '(من غير اسم)')}</b><small><span class="ltr">م ${r.row_no} · ${esc(String(r.booking_code || '').split('/')[0])}${r.national_id ? ' · ' + esc(r.national_id) : ''}</span></small><span class="t">${r.request_type ? `<span class="chip y">${esc(r.request_type)}</span>` : ''}</span></div>`).join('');
+  L.innerHTML = kpRows.map((r, i) => `<div class="kpi" role="option" id="kpo${i}" data-i="${i}" aria-selected="${i === kpSel}"><b>${bkNameHtml(r)}</b><small><span class="ltr">م ${r.row_no} · ${esc(String(r.booking_code || '').split('/')[0])}${r.national_id ? ' · ' + esc(r.national_id) : ''}</span></small><span class="t">${r.request_type ? `<span class="chip y">${esc(r.request_type)}</span>` : ''}</span></div>`).join('');
   $('#kpQ').setAttribute('aria-activedescendant', 'kpo' + kpSel);
   $('#kpo' + kpSel)?.scrollIntoView({ block: 'nearest' });
 }
 async function kpSearch(){
   const my = ++kpSeq, words = norm($('#kpQ').value).replace(/[%*_\\,()"']/g, ' ').split(/\s+/).filter(Boolean);
   if (!words.length) { kpRows = []; kpRender(); return; }
-  let q = sb.from('bk_bookings').select('id,row_no,citizen,national_id,booking_code,request_type');
+  let q = sb.from('bk_bookings').select('id,row_no,citizen,national_id,booking_code,request_type,' + Array.from({ length: 10 }, (_, i) => 'to_citizen' + (i ? '_' + (i + 1) : '')).join(','));
   for (const w of words) q = q.ilike('search_text', '%' + w + '%');
   const { data } = await q.order('row_no').limit(10);
   if (my !== kpSeq) return;
