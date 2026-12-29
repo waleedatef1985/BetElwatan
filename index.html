@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 مبلغ كل عملية</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 الفورمة بمبلغ كل عملية</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -267,7 +267,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 مبلغ كل عملية</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 الفورمة بمبلغ كل عملية</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -2209,7 +2209,7 @@ async function exportExcel(rows, title, name, paper){
     { h: 'م', g: 1, src: 'row' },
     { k: 'transferred_amount', g: 1 }, { k: 'down_payment', g: 1 }, { k: 'extra_amount', g: 1 }, { k: 'required_amount', g: 1 },
     { k: 'request_type', g: 1 }, { k: 'outgoing_no', g: 1 }, { k: 'outgoing_date', g: 1 },
-    { k: 'transferor_name', g: 1, src: 'tr' }, { k: 'operation_number', g: 1, src: 'tr' }, { h: 'مبلغ العملية\n(كشف البنك)', g: 1, src: 'opamt' }, { k: 'transfer_date', g: 1, src: 'tr' },
+    { k: 'transferor_name', g: 1, src: 'tr' }, { k: 'operation_number', g: 1, src: 'tr' }, { k: 'transfer_date', g: 1, src: 'tr' },
     { h: 'رقم الصادر\nIBAN', g: 1, src: 'blank' }, { h: 'تاريخ الصادر\nIBAN', g: 1, src: 'blank' }, { h: 'المدينة', g: 1, src: 'blank' },
     { k: 'project', g: 2 }, { k: 'area_status', g: 2, h: 'المنطقة' }, { k: 'plot_no', g: 2, h: 'القطعة/ الوحدة' }, { k: 'booking_code', g: 2 },
     { k: 'email', g: 2, h: 'البريد الالكترونى للحاجز' }, { k: 'national_id', g: 2 }, { k: 'citizen', g: 2 },
@@ -2219,12 +2219,18 @@ async function exportExcel(rows, title, name, paper){
     /* أعمدة زيادة عندنا مش في الشيت: في الآخر */
     { k: 'to_amount', g: 4, src: 'to' }, { k: 'phone', g: 4 }, { k: 'area', g: 4 }, { k: 'total_price', g: 4 }, { k: 'status', g: 4 },
     { h: 'تاريخ آخر تعديل', g: 4, src: 'upd' }, { h: 'عدّله', g: 4, src: 'by' }
-  ].map(x => { const c = x.k ? C(x.k) : null; return { ...x, src: x.src || 'bk', c, t: x.src === 'opamt' ? 'num' : c?.t, head: x.h || (c ? label(c) : '') }; });
+  ].map(x => { const c = x.k ? C(x.k) : null; return { ...x, src: x.src || 'bk', c, t: c?.t, head: x.h || (c ? label(c) : '') }; });
   const OA = await opAmountMap(rows);
-  const opAmt = (r, i) => { const v = OA.get(r.id)?.[i]; return v == null ? '' : v; };
+  /* «المبلغ المطلوب» في سطر كل حوالة = مبلغ الحوالة دي: من «المبلغ المحول له» لو مكتوب لكل حوالة، وإلا من كشف البنك */
+  const reqAt = (r, i, k) => {
+    const ta = toAmounts(r), n = ta.filter(v => v != null).length;
+    if (n && n >= k) return ta[i] ?? '';
+    const b = OA.get(r.id)?.[i]; if (b != null) return b;
+    return k === 1 ? cellVal(C('required_amount'), r.required_amount) : '';
+  };
   /* الاستثمار الأجنبى: نفس شكل ملف «رفع للبرنامج الاستثمار الأجنبى» — شيت «الي بوابة الاستثمار»، عناوين في الصف 2، والإجمالي على المبلغ المطلوب */
   if (rows.length && rows.every(r => r.request_type === 'الاستثمار الأجنبى')) {
-    const FX = XL.slice(0, 29), FN = FX.length, FLAG = FN;
+    const FX = XL.slice(0, 28), FN = FX.length, FLAG = FN;
     const fnum = v => typeof v === 'number' ? { numFmt: '#,##0.00' } : {};
     const FWK = { citizen: 26, project: 30, booking_code: 24, to_citizen: 24, to_project: 20, email: 24, to_email: 22, area_status: 18 };
     const fBody = []; let fsn = 0;
@@ -2232,13 +2238,13 @@ async function exportExcel(rows, title, name, paper){
       const k = trCount(r), ts = toSpans(r, k), sn = ++fsn;
       for (let i = 0; i < k; i++) {
         const j = ts.findIndex(([a, n]) => i >= a && i < a + n);
-        fBody.push([...FX.map(x => x.src === 'row' ? sn : x.src === 'blank' ? '' : x.src === 'opamt' ? (r[OPK[i]] ? opAmt(r, i) : '') : x.src === 'tr' ? cellVal(x.c, r[TR_COLS[x.k][i]]) : x.src === 'to' ? (j < 0 ? '' : cellVal(x.c, r[TOK[x.k][j]])) : cellVal(x.c, r[x.k])), i === 0 ? 1 : 0]);
+        fBody.push([...FX.map(x => x.src === 'row' ? sn : x.src === 'blank' ? '' : x.k === 'required_amount' ? reqAt(r, i, k) : x.src === 'tr' ? cellVal(x.c, r[TR_COLS[x.k][i]]) : x.src === 'to' ? (j < 0 ? '' : cellVal(x.c, r[TOK[x.k][j]])) : cellVal(x.c, r[x.k])), i === 0 ? 1 : 0]);
       }
     }
     const fAoa = [Array(FN + 1).fill(''), [...FX.map(x => x.head), 'أول سطر للحجز'], ...fBody, ['الاجمالي', ...Array(FN).fill('')]];
     const fs = XLSX.utils.aoa_to_sheet(fAoa), fl = fAoa.length - 1;
     const fb = { style: 'thin', color: { rgb: 'A6A6A6' } }, fbd = { top: fb, bottom: fb, left: fb, right: fb };
-    const HC = c => c <= 14 ? 'FFFF00' : c <= 21 ? '00B050' : '0070C0';
+    const HC = c => c <= 13 ? 'FFFF00' : c <= 20 ? '00B050' : '0070C0';
     const BOLD = new Set(['operation_number', 'transfer_date', 'booking_code']);
     for (let r = 0; r <= fl; r++) for (let c = 0; c <= FN; c++) {
       const a = XLSX.utils.encode_cell({ r, c }); if (!fs[a]) fs[a] = { t: 's', v: '' };
@@ -2250,12 +2256,10 @@ async function exportExcel(rows, title, name, paper){
     }
     /* الإجمالي على «المبلغ المطلوب» زي الملف — كل حجز بيتحسب مرة واحدة حتى لو سطوره متكررة */
     if (fl > 2) { const L = 'E', F = XLSX.utils.encode_col(FLAG), a = XLSX.utils.encode_cell({ r: fl, c: 4 });
-      fs[a] = { t: 'n', f: `SUMPRODUCT(SUBTOTAL(109,OFFSET(${L}3,ROW(${L}3:${L}${fl})-ROW(${L}3),0)),${F}3:${F}${fl})`, s: fs[a].s };
-      /* مبلغ العمليات: كل سطر حوالة لوحدها، فبيتجمع كله */
-      const oc = FX.findIndex(x => x.src === 'opamt'), OL = XLSX.utils.encode_col(oc), oa = XLSX.utils.encode_cell({ r: fl, c: oc });
-      fs[oa] = { t: 'n', f: `SUBTOTAL(109,${OL}3:${OL}${fl})`, s: { ...(fs[oa]?.s || {}), numFmt: '#,##0.00' } }; }
+      /* كل سطر فيه مبلغ حوالته، فالإجمالي بيجمع كل السطور (وبيتظبط مع الفلتر) */
+      fs[a] = { t: 'n', f: `SUBTOTAL(109,${L}3:${L}${fl})`, s: fs[a].s }; }
     fs['!merges'] = [{ s: { r: fl, c: 0 }, e: { r: fl, c: 3 } }];
-    const FW = { A: 7.6, B: 29.1, H: 18, I: 37.4, J: 29.1, K: 16, AB: 35.8, AC: 35 };
+    const FW = { A: 7.6, B: 29.1, H: 18, I: 37.4, J: 29.1, AA: 35.8, AB: 35 };
     fs['!cols'] = [...FX.map((x, i) => ({ wch: FW[XLSX.utils.encode_col(i)] || (FWK[x.k] || 16) })), { wch: 6, hidden: true }];
     fs['!rows'] = [{ hpt: 15 }, { hpt: 34.8 }, ...fBody.map(() => ({ hpt: 30 })), { hpt: 30 }];
     fs['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 1, c: 0 }, e: { r: Math.max(1, fl - 1), c: FN - 1 } }) };
@@ -2286,7 +2290,7 @@ async function exportExcel(rows, title, name, paper){
         if (x.src === 'upd') return r.updated_at ? when(r.updated_at) : '';
         if (x.src === 'by') return who(r.updated_by);
         if (x.src === 'tr') return cellVal(x.c, r[TR_COLS[x.k][i]]);
-        if (x.src === 'opamt') return r[OPK[i]] ? opAmt(r, i) : '';
+        if (x.k === 'required_amount') return reqAt(r, i, k);
         if (x.src === 'to') return j < 0 ? '' : cellVal(x.c, r[TOK[x.k][j]]);
         return cellVal(x.c, r[x.k]);
       });
@@ -2317,7 +2321,7 @@ async function exportExcel(rows, title, name, paper){
   }
   /* الإجمالي: كل حجز بيتحسب مرة واحدة (مش مع كل سطر متكرر)، وبيتظبط مع الفلتر */
   if (last > 3) XL.forEach((x, i) => {
-    if (x.src === 'opamt') { const L = XLSX.utils.encode_col(i), a = XLSX.utils.encode_cell({ r: last, c: i }); ws[a].f = `SUBTOTAL(109,${L}4:${L}${last})`; ws[a].t = 'n'; ws[a].s = { ...ws[a].s, numFmt: '#,##0.00' }; return; }
+    if (x.k === 'required_amount') { const L = XLSX.utils.encode_col(i), a = XLSX.utils.encode_cell({ r: last, c: i }); ws[a].f = `SUBTOTAL(109,${L}4:${L}${last})`; ws[a].t = 'n'; ws[a].s = { ...ws[a].s, numFmt: '#,##0.00' }; return; }
     if (!MONEY.includes(x.k)) return;
     const L = XLSX.utils.encode_col(i), F = XLSX.utils.encode_col(x.src === 'to' ? FR : FB), a = XLSX.utils.encode_cell({ r: last, c: i });
     ws[a].f = `SUMPRODUCT(SUBTOTAL(109,OFFSET(${L}4,ROW(${L}4:${L}${last})-ROW(${L}4),0)),${F}4:${F}${last})`; ws[a].t = 'n'; ws[a].s = { ...ws[a].s, numFmt: '#,##0.00' };
