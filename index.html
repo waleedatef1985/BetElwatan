@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 الموبايل</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 صباح الخير</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -138,6 +138,78 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 .chip{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;background:#efede8}
 .chip.y{background:var(--g1bg);color:#7a5c00}.chip.ok{background:#eaf4ea;color:var(--ok)}
 @media(max-width:600px){.head h2{font-size:22px}}
+
+/* ===== صباح الخير + تحدي الفريق ===== */
+.myday{background:linear-gradient(135deg,#1f5f5b,#2a7a74);color:#fff;border-radius:16px;padding:16px 18px;display:grid;gap:14px;box-shadow:0 6px 20px #1f5f5b33}
+.myday[hidden]{display:none}
+.md-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.md-top h3{font-size:20px;font-weight:800;margin:0;flex:1}
+.md-top button{background:#ffffff22;border:1px solid #ffffff44;color:#fff;min-height:30px;padding:2px 12px;font-size:13px}
+.md-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.md-t{background:#ffffff1a;border-radius:12px;padding:10px 12px;display:grid;gap:4px}
+.md-t span{font-size:12px;opacity:.85}.md-t b{font-size:24px;font-weight:800;line-height:1.1}
+.md-t small{font-size:12px;opacity:.85}
+.md-bar{height:7px;border-radius:99px;background:#ffffff33;overflow:hidden}.md-bar i{display:block;height:100%;background:#f2c200;border-radius:99px;transition:width .6s}
+.md-bar.done i{background:#7ee07e}
+.md-board{background:#ffffff14;border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+.md-board h4{margin:0 0 2px;font-size:14px;font-weight:800;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.md-board h4 span{font-weight:400;opacity:.8;font-size:12px}
+.md-row{display:grid;grid-template-columns:26px minmax(0,1fr) 70px 70px;gap:8px;align-items:center;font-size:14px}
+.md-row.me{background:#ffffff22;border-radius:8px;padding:2px 4px;margin:0 -4px}
+.md-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md-row .n{text-align:center;font-weight:700}
+.md-row.hd{font-size:11px;opacity:.75}
+.myday.min .md-tiles,.myday.min .md-board{display:none}
+@media(max-width:700px){.md-top h3{flex-basis:100%;font-size:18px}.md-top>span{flex:1}.md-row{grid-template-columns:24px minmax(0,1fr) 56px 56px}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
+/* ===== سجل الحجز ===== */
+.hist{display:grid;gap:0;max-height:60vh;overflow:auto;margin:0;padding:0;list-style:none}
+.hist>li{position:relative;padding:0 22px 14px 0;border-right:2px solid var(--line);margin-right:8px}
+.hist>li::before{content:"";position:absolute;right:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--acc2)}
+.hist>li.bulk::before{background:#f2a900}.hist>li.system::before{background:#888}
+.hist .hh{font-size:13px;color:var(--mute)}.hist .hh b{color:var(--ink)}
+.hist ul{margin:4px 0 0;padding-inline-start:16px;font-size:14px;list-style:disc}.hist ul li{padding:1px 0}
+.hist del{color:#b42318;text-decoration:line-through;opacity:.8}.hist ins{color:var(--ok);text-decoration:none;font-weight:700}
+/* ===== الوضع الليلي ===== */
+html.dark{color-scheme:dark;--bg:#141413;--card:#1f1e1c;--ink:#ecebe7;--mute:#a7a39c;--line:#3a3834;--acc2:#4fb0a8;--g1bg:#3a3315;--g2bg:#1f3318;--g3bg:#14313d;--ok:#6fcf73;--err:#ff7b72}
+html.dark body{background:var(--bg);color:var(--ink)}
+html.dark input,html.dark select,html.dark textarea{background:#2a2926;color:var(--ink);border-color:var(--line)}
+html.dark input:disabled,html.dark input[readonly]{background:#24231f}
+html.dark [style*="background:#fff"]{background:var(--card) !important}
+html.dark .card,html.dark .tbl,html.dark .meMenu,html.dark #dlgBox,html.dark .box{background:var(--card);color:var(--ink)}
+html.dark .meMenu button{color:var(--ink)}
+html.dark thead th{background:#262521;color:var(--ink)}
+html.dark .chip{background:#2c2b27;color:var(--ink)}
+html.dark .chip.y{color:#f2d36b}html.dark .chip.ok{color:#8fe093}
+html.dark button.sec{background:#2a2926;color:var(--ink);border-color:var(--line)}
+html.dark .syncWarn{background:#3b1714;border-color:#7a271a;color:#ffb4ab}
+html.dark .syncWarn small{color:#ffcdc6}
+html.dark .myday{background:linear-gradient(135deg,#173f3c,#1f5450)}
+html.dark header.top{background:#0b0b0a}
+html.dark .band{background:#f4f3ef}
+html.dark th,html.dark .ftbl th{background:#2a2925;color:var(--ink)}
+html.dark .hint{background:#1c3533;color:#8fd3cc}
+html.dark #sBody tr:hover td,html.dark .ttype:hover,html.dark .tsl label:hover{background:#2a2925}
+html.dark .f.chg input,html.dark .f.chg select{background:#3a2117}
+html.dark .f.bad input{background:#3b1714}
+html.dark .ro{background:#22261f;border-color:#3a4332;color:var(--ink)}
+html.dark .calc{background:#2a2925;color:var(--ink)}
+html.dark .tblwrap,html.dark .acard,html.dark .att,html.dark .fbig div,html.dark .tsl,html.dark #remind,html.dark #rpModal .rphead,html.dark .mthread .tm,html.dark .mfold button,html.dark .opadd,html.dark .opdel,html.dark #viewer .vbox{background:var(--card);color:var(--ink)}
+html.dark .rpmail,html.dark .afile,html.dark .fcard{background:#252420}
+html.dark .bkpick{background:#2b2817}
+html.dark .bkpick tr.on td,html.dark .bkt tr.inform td{background:#3d3616}
+html.dark .p10box{background:#241f38;border-color:#4b3f7a}html.dark .p10box tr.on td{background:#322a55}
+html.dark .trbank input{background:#1b3330 !important;border-color:#2f5753 !important;color:#8fd3cc}
+html.dark .trtot{background:#3d3616}
+html.dark .mthread .tm.out{background:#1a2635}
+html.dark .bkt tr.bkg td{background:#1c2c2a}
+html.dark .acard .tag{background:#1c3533;color:#8fd3cc}html.dark .acard .tag.p11{background:#3d3616;color:#f2d36b}
+html.dark .chip.ok,html.dark .opchip,html.dark .fm-ok{background:#1e3a20}
+html.dark .opchip.no{background:#3a2117}html.dark .fm-bad{background:#3b1714}html.dark .fm-miss{background:#3d3616}
+html.dark .fmchip{background:#2c2f35;color:#c9ccd3}html.dark .repchip{background:#1a2a40;color:#8bb8f0}
+html.dark .tsel summary{background:#2a2926;color:var(--ink)}
+html.dark .rdel:hover{background:#3b1714}
+html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 /* ===== الموبايل: هيدر أصغر، تبويبات في سطر واحد بتتسحب، والجداول كروت ===== */
 @media(max-width:700px){
   .band .wrap{grid-template-columns:auto minmax(0,1fr) auto;padding-block:6px}
@@ -163,7 +235,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 الموبايل</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 صباح الخير</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -179,7 +251,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
     <button type="button" data-tab="users" class="own">المستخدمين والصلاحيات</button>
   </nav>
   <div class="who"><button type="button" id="meBtn" aria-haspopup="menu" aria-expanded="false"><span class="rIc" id="meRole" aria-hidden="true"></span><span id="meName"></span><span class="car" aria-hidden="true">▾</span></button>
-    <div class="meMenu" id="meMenu" role="menu" hidden><div class="mmHead"><b id="meName2"></b><span id="meRoleTxt"></span></div><button type="button" role="menuitem" id="chgPw">🔑 كلمة السر</button><button type="button" role="menuitem" id="logout">↩ خروج</button></div></div>
+    <div class="meMenu" id="meMenu" role="menu" hidden><div class="mmHead"><b id="meName2"></b><span id="meRoleTxt"></span></div><button type="button" role="menuitem" id="chgPw">🔑 كلمة السر</button><button type="button" role="menuitem" id="darkTgl">🌙 الوضع الليلي</button><button type="button" role="menuitem" id="logout">↩ خروج</button></div></div>
 </div></header>
 
 <main class="wrap">
@@ -200,6 +272,7 @@ td.oc{width:1%;padding-inline:8px 4px}
 .pager button{min-height:38px;padding:6px 14px}
 </style>
 <div class="panel" id="v-search">
+  <section id="myDay" class="myday" aria-label="ملخص يومك" hidden></section>
   <div class="head"><div><p class="mute" style="margin:0">دوّر بالاسم أو الرقم القومي أو كود الحجز أو الهاتف أو الإيميل أو رقم العملية أو م</p><h2>البحث في الحجوزات</h2></div><button type="button" class="acc" id="newBk">+ حجز جديد</button></div>
   <div class="sbox">
     <input type="search" id="sq" placeholder="اكتب أي حاجة للبحث…" autocomplete="off" aria-label="بحث">
@@ -256,6 +329,7 @@ body.inrec .band{display:none}
       <button type="button" class="acc" id="rSave" disabled>حفظ (Ctrl+S)</button>
       <button type="button" class="sec" id="rUndo" disabled>إلغاء</button>
       <button type="button" class="sec" id="rBkReply" title="يفتح «جهّز الرد» على آخر إيميل بعته الحاجز، ومنه تبعت الإيميلات">✉ جهّز الرد</button>
+      <button type="button" class="sec" id="rBkHist" title="مين عدّل إيه في الحجز ده وإمتى">🕓 السجل</button>
       <button type="button" class="sec" id="rBkPdf" title="الطلب اللي الحاجز بعته + صفحة التحويلات بتاعته من كشوف البنك، في ملف PDF واحد">🖨 PDF الطلب والتحويلات</button>
       <button type="button" class="sec rdel" id="rDel" hidden>🗑 مسح الحجز</button>
       <button type="button" class="sec" id="rPrev">السابق</button><button type="button" class="sec" id="rNext">التالي</button>
@@ -1379,7 +1453,7 @@ async function enter(){
   if (me.must_change_password) { showPw(true); return; }
   if (isAdmin()) { const r = await sb.from('profiles').select('id,email,full_name,role').order('full_name'); if (!r.error) profiles = r.data; }
   $('#meName').textContent = me.full_name || me.email;
-  syncWatch();
+  syncWatch(); myDay();
   { const rt = isOwner() ? 'المالك' : isAdmin() ? 'أدمن' : 'مستخدم'; $('#meRole').textContent = isOwner() ? '👑' : isAdmin() ? '🛡' : '👤'; $('#meRoleTxt').textContent = rt; $('#meBtn').title = (me.full_name || me.email) + ' — ' + rt; $('#meName2').textContent = me.full_name || me.email; }
   document.querySelectorAll('.adm').forEach(b => b.hidden = !isAdmin());
   document.querySelectorAll('.own').forEach(b => b.hidden = !isOwner());
@@ -1716,7 +1790,7 @@ async function save(){
   if (wasNew) { recIdx = -1; renderRecord(); stateLine(`اتضاف ✓ — الحجز م ${rec.row_no}`, 'okk'); toast(`اتضاف الحجز م ${rec.row_no}`); return true; }
   const li = sRows.findIndex(x => x.id === rec.id); if (li >= 0) { sRows[li].request_type = rec.request_type; for (const k of OPK) sRows[li][k] = rec[k]; }
   renderRecord(); stateLine('اتحفظ ✓ — ' + when(rec.updated_at), 'okk');
-  toast('اتحفظ');
+  toast('اتحفظ'); myDay(true);
   return true;
 }
 /* بيانات خطاب الاستثمار الأجنبى من الحجز نفسه (التحويلات + مبالغها من كشوف البنك + بيان القطعة) */
@@ -2788,6 +2862,78 @@ function mcLabel(tbl){ const hs = tbl.tHead ? [...tbl.tHead.rows[0].cells].map(c
 document.querySelectorAll('table.mcard').forEach(tbl => { mcLabel(tbl); new MutationObserver(() => mcLabel(tbl)).observe(tbl, { childList: true, subtree: true }); });
 /* التبويب المختار يبان في الشريط على الموبايل */
 document.querySelector('nav.tabs')?.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); });
+
+/* ===================== صباح الخير + تحدي الفريق ===================== */
+const GOAL_DAY = 5, GOAL_WEEK = 45;
+let mdPrev = null, mdT = null;
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+function agoTxt(iso){ if (!iso) return ''; const m = (Date.now() - new Date(iso)) / 60000; if (m < 60) return Math.max(1, Math.round(m)) + ' دقيقة'; const hh = m / 60; if (hh < 24) return Math.round(hh) + ' ساعة'; const d = Math.round(hh / 24); return d === 1 ? 'يوم' : d === 2 ? 'يومين' : d + ' أيام'; }
+async function myDay(afterSave){
+  const { data, error } = await sb.rpc('bk_my_day'); if (error || !data) return;
+  const d = Array.isArray(data) ? data[0] : data, el = $('#myDay'); if (!el || !d) return;
+  const first = String(d.name || '').trim().split(/\s+/)[0] || '';
+  const hr = new Date().getHours(), greet = hr < 12 ? 'صباح الخير' : 'مساء الخير', ic = hr < 12 ? '☀️' : hr < 18 ? '🌤' : '🌙';
+  const pct = (v, g) => Math.min(100, Math.round(v / g * 100));
+  const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1);
+  const board = (d.board || []).slice(0, 8);
+  const mine = (d.board || []).findIndex(x => x.id === me?.id);
+  const left = Math.max(0, GOAL_DAY - (d.today || 0));
+  const cheer = (d.today || 0) >= GOAL_DAY ? 'برافو عليك، خلّصت هدف النهارده 💪' : (d.today ? `فاضلك ${left} ${left === 1 ? 'حجز' : 'حجوزات'} وتخلّص هدف النهارده` : 'يلا نبدأ اليوم 🚀');
+  el.innerHTML = `<div class="md-top"><h3>${ic} ${greet} يا ${esc(first)}</h3><span style="opacity:.9;font-size:14px">${esc(cheer)}</span><button type="button" id="mdMin">${lsGet('mdMin') === '1' ? 'وسّع' : 'صغّر'}</button></div>
+  <div class="md-tiles">
+    <div class="md-t"><span>عدّلت النهارده</span><b>${d.today || 0} <small>/ ${GOAL_DAY}</small></b><div class="md-bar${(d.today || 0) >= GOAL_DAY ? ' done' : ''}"><i style="width:${pct(d.today || 0, GOAL_DAY)}%"></i></div></div>
+    <div class="md-t"><span>الأسبوع ده</span><b>${d.week || 0} <small>/ ${GOAL_WEEK}</small></b><div class="md-bar${(d.week || 0) >= GOAL_WEEK ? ' done' : ''}"><i style="width:${pct(d.week || 0, GOAL_WEEK)}%"></i></div></div>
+    <div class="md-t"><span>إيميلات ما اترد عليها</span><b>${(d.unreplied || 0).toLocaleString('en-US')}</b><small>${d.oldest ? 'أقدم واحد مستني من ' + agoTxt(d.oldest) : 'مفيش حاجة مستنية 👌'}</small></div>
+    ${mine >= 0 ? `<div class="md-t"><span>ترتيبك الأسبوع ده</span><b>${medal(mine)}</b><small>من ${(d.board || []).length} في الفريق</small></div>` : ''}
+  </div>
+  ${board.length > 1 ? `<div class="md-board"><h4>🏆 تحدي الفريق <span>الأسبوع بيبدأ الأحد · الهدف ${GOAL_DAY} في اليوم و${GOAL_WEEK} في الأسبوع</span></h4>
+    <div class="md-row hd"><span></span><span>الاسم</span><span class="n">النهارده</span><span class="n">الأسبوع</span></div>
+    ${board.map((x, i) => `<div class="md-row${x.id === me?.id ? ' me' : ''}"><span>${medal(i)}</span><span class="nm">${esc(x.name || '')}${x.today >= GOAL_DAY ? ' ⭐' : ''}</span><span class="n">${x.today}</span><span class="n">${x.week}${x.week >= GOAL_WEEK ? ' 🏅' : ''}</span></div>`).join('')}</div>` : ''}`;
+  el.classList.toggle('min', lsGet('mdMin') === '1');
+  el.hidden = false;
+  /* الكونفيتي: أول ما توصل للهدف (مرة واحدة في اليوم / الأسبوع) */
+  const dayK = 'cf_d_' + new Date().toISOString().slice(0, 10), wkK = 'cf_w_' + String(d.week_start || '').slice(0, 10);
+  if (mdPrev && afterSave) {
+    if ((mdPrev.today || 0) < GOAL_DAY && (d.today || 0) >= GOAL_DAY && !lsGet(dayK)) { lsSet(dayK, '1'); confetti(); toast(`🎉 برافو يا ${first}! خلّصت ${GOAL_DAY} حجوزات النهارده`); }
+    else if ((mdPrev.week || 0) < GOAL_WEEK && (d.week || 0) >= GOAL_WEEK && !lsGet(wkK)) { lsSet(wkK, '1'); confetti(); toast(`🏅 عاش يا ${first}! خلّصت ${GOAL_WEEK} حجز الأسبوع ده`); }
+  }
+  mdPrev = d;
+  clearTimeout(mdT); mdT = setTimeout(() => myDay(), 5 * 60000);
+}
+document.addEventListener('click', e => { if (e.target.id === 'mdMin') { const m = lsGet('mdMin') !== '1'; lsSet('mdMin', m ? '1' : '0'); $('#myDay').classList.toggle('min', m); e.target.textContent = m ? 'وسّع' : 'صغّر'; } });
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas'); c.id = 'confetti'; document.body.appendChild(c);
+  const x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight;
+  const cols = ['#e0491b', '#f2c200', '#4ea72e', '#0f9ed5', '#1f5f5b', '#ff7eb6'];
+  const P = Array.from({ length: 160 }, () => ({ x: W / 2 + (Math.random() - .5) * 200, y: H * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 4, c: cols[Math.random() * cols.length | 0], a: Math.random() * 6, va: (Math.random() - .5) * .3 }));
+  const t0 = performance.now();
+  (function fr(t){
+    x.clearRect(0, 0, W, H);
+    for (const p of P) { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); }
+    if (t - t0 < 3500) requestAnimationFrame(fr); else c.remove();
+  })(t0);
+}
+/* ===================== الوضع الليلي ===================== */
+function setDark(on){ document.documentElement.classList.toggle('dark', on); lsSet('dark', on ? '1' : '0'); const b = $('#darkTgl'); if (b) b.textContent = on ? '☀️ الوضع العادي' : '🌙 الوضع الليلي'; }
+setDark(lsGet('dark') === '1');
+$('#darkTgl').addEventListener('click', () => { setDark(!document.documentElement.classList.contains('dark')); meMenu(false); });
+/* ===================== سجل الحجز ===================== */
+const HIST_LBL = Object.fromEntries([...COLS.map(c => [c.k, String(c.h || c.k).trim()]),
+  ['citizen', 'اسم الحاجز'], ['national_id', 'الرقم القومى'], ['email', 'الإيميل'], ['phone', 'الهاتف'], ['booking_code', 'كود الحجز'], ['status', 'الحالة'], ['note', 'ملاحظات'], ['notes', 'ملاحظات']]);
+const histVal = (k, v) => { if (v == null || v === '') return 'فاضي'; if (typeof v === 'number') return fmt(v); if (/date/.test(k) && /^\d{4}-\d{2}-\d{2}/.test(String(v))) return dateTxt(v); return String(v).length > 80 ? String(v).slice(0, 80) + '…' : String(v); };
+$('#rBkHist').addEventListener('click', async () => {
+  if (!rec?.id) return;
+  const { data, error } = await sb.rpc('bk_booking_history', { p_id: rec.id });
+  if (error) { toast('السجل ما فتحش: ' + error.message); return; }
+  const L = Array.isArray(data) ? data : [];
+  const src = { edit: '', add: 'ضاف الحجز', bulk: 'من «تحديث البيانات» (ملف)', system: 'المنظومة', seed: 'آخر تعديل قبل تشغيل السجل' };
+  const items = L.map(x => { const ch = Object.entries(x.changes || {}); const dt = new Date(x.at);
+    return `<li class="${esc(x.source)}"><div class="hh"><b>${esc(x.who || (x.source === 'system' ? 'المنظومة' : '—'))}</b> · ${esc(dateTxt(dt.toISOString().slice(0, 10)))} ${dt.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })} <span>(من ${agoTxt(x.at)})</span>${src[x.source] ? ' · ' + esc(src[x.source]) : ''}</div>
+      ${ch.length ? `<ul>${ch.slice(0, 25).map(([k, [o, n]]) => `<li>${esc(HIST_LBL[k] || k)}: ${o == null || o === '' ? '' : `<del>${esc(histVal(k, o))}</del> ← `}<ins>${esc(histVal(k, n))}</ins></li>`).join('')}${ch.length > 25 ? `<li>و ${ch.length - 25} تعديل كمان…</li>` : ''}</ul>` : ''}</li>`; }).join('');
+  await ask('🕓 سجل الحجز', L.length ? `<ul class="hist">${items}</ul>` : '<p class="mute">لسه مفيش تعديلات متسجلة على الحجز ده.</p>', [{ t: 'قفل', v: 'x' }]);
+});
 /* شريط أحمر لو جهاز إرسال الإيميلات واقف أو فيه إيميلات مستنية من بدري */
 let syncWatchT = null;
 function syncWatch(){
