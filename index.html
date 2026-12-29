@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 الإجمالي من المحول له</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 الإجمالي من المحول له 2</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 الإجمالي من المحول له</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 الإجمالي من المحول له 2</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -1162,7 +1162,10 @@ async function buildFiDocx(kind, d){
   const v = d.fiVar === 'out' ? 'jd_out' : d.fiVar || 'inst';
   const [ROW, DOC, B64] = kind === 'bm' ? [BM_DOCX_ROW, BM_DOCX_DOC.replace('{{OUTP}}', /_out$/.test(v) ? BM_OUT_P : ''), BM_DOCX_B64] : v === 'jd_out' || v === 'jd' ? [FI_JD_ROW, FI_JD_DOC.replace('{{OUTP}}', v === 'jd_out' ? FI_JD_OUT_P : ''), FI_JD_B64] : v === 'inst_out' ? [FI_DOCX_ROW, addOut(FI_DOCX_DOC), FI_DOCX_B64] : [FI_DOCX_ROW, FI_DOCX_DOC, FI_DOCX_B64];
   const xe = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const ta = d.toAmts || toAmounts(rp?.bk);
+  // نجيب مبالغ المحول له من الحجز «دلوقتي» عشان لو اتكتبت بعد ما فتحت «جهّز الرد»
+  let bkNow = rp?.bk;
+  if (!d.toAmts && bkNow?.id) { try { const cols = Array.from({ length: 10 }, (_, i) => 'to_amount' + (i ? '_' + (i + 1) : '')).join(','); const { data } = await sb.from('bk_bookings').select(cols).eq('id', bkNow.id).maybeSingle(); if (data) { bkNow = { ...bkNow, ...data }; if (rp?.bk) Object.assign(rp.bk, data); } } catch (e) {} }
+  const ta = d.toAmts || toAmounts(bkNow);
   const tl0 = [...(d.lines2 || []), ...(d.lines3 || [])];
   // مبلغ المحول له بيتحط مكان مبلغ الحوالة بس لو فيه مبلغ لكل حوالة — لو مبلغ واحد (إجمالي) وفيه كذا حوالة نسيب مبالغ البنك زي ما هي
   const taN = ta.filter(v => v != null).length;
