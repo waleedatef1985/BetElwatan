@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 بيان القطعة المختصر 2</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 إيميل الحاجز في الخطاب</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 بيان القطعة المختصر 2</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 إيميل الحاجز في الخطاب</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -1696,7 +1696,7 @@ async function fiOutFile(b, no, dt){
 }
 const INST_T = ['قسط للنفس', 'قسط للغير'];
 /* خطاب الأقساط: القيم بتتاخد من الحجز (والمحول لهم)، وبتتحفظ مع أول إرسال عشان نفس الخطاب يتبعت تاني بعد رقم الصادر */
-function instVals(b, box, toCode){
+function instVals(b, mail, toCode){   // mail = إيميل الحاجز اللي الطلب جه منه
   const mon = v => v == null || v === '' ? '' : fmt(v);
   const tos = [];
   for (let n = 1; n <= 10; n++) {
@@ -1708,7 +1708,7 @@ function instVals(b, box, toCode){
   }
   if (!tos.length) tos.push({ name: '', code: toCode || '', city: '', project: '', unit: '', amt: null });
   else if (toCode && !tos[0].code) tos[0].code = toCode;
-  return { NAME: b?.citizen || '', MAILBOX: box || 'baytwatan_wallet@mhud.gov.eg', AMT: mon(b?.required_amount ?? b?.extra_amount), CODE: String(b?.booking_code || '').split('/')[0], PROJECT: b?.project || '', AREA: b?.area_status || '', PLOT: b?.plot_no || '',
+  return { NAME: b?.citizen || '', MAILBOX: mail || b?.email || '', AMT: mon(b?.required_amount ?? b?.extra_amount), CODE: String(b?.booking_code || '').split('/')[0], PROJECT: b?.project || '', AREA: b?.area_status || '', PLOT: b?.plot_no || '',
     tos: tos.map(x => ({ TNAME: x.name, TCODE: x.code, TCITY: x.city, TPROJECT: x.project, TUNIT: x.unit, TAMT: mon(x.amt) })) };
 }
 async function instBuild(V, out){
@@ -1719,9 +1719,10 @@ async function instBuild(V, out){
   const raw = Uint8Array.from(atob(INST_DOCX_B64), c => c.charCodeAt(0)), files = await XA3.unzip(raw.buffer), enc = new TextEncoder();
   return XA3.zip(files.map(f => f.name === 'word/document.xml' ? { name: f.name, data: enc.encode(doc) } : f), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
-async function instOutFile(b, no, dt, box){
+async function instOutFile(b, no, dt, mail){
   let snap = null; try { const { data } = await sb.from('bk_bookings').select('fi_letter').eq('id', b.id).maybeSingle(); snap = data?.fi_letter || null; } catch {}
-  const V = snap?.kind === 'inst' && snap.V ? snap.V : instVals(b, box, rpBkTo(b));
+  const V = snap?.kind === 'inst' && snap.V ? snap.V : instVals(b, mail, rpBkTo(b));
+  if (V.MAILBOX && /@mhud\.gov\.eg$/i.test(V.MAILBOX)) V.MAILBOX = mail || b.email || '';   // الخطابات اللي اتحفظت قبل التصليح كان فيها إيميل الصندوق
   const blob = await instBuild(V, { no, dt });
   return { name: `خطاب الأقساط ${b.citizen || ''} صادر ${no}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_'), b64: await b64Of(blob) };
 }
@@ -1744,7 +1745,7 @@ async function outgoingNotify(patch, b){
     if (ok !== 'go') return;
     const body = ($('#ogBody')?.value || body0).trim(), att = !!$('#ogAtt')?.checked;
     let files = [];
-    if (att) { toast('بيجهّز الخطاب…'); files = [INST_T.includes(b.request_type) ? await instOutFile(b, no, dt, box) : await fiOutFile(b, no, dt)]; }
+    if (att) { toast('بيجهّز الخطاب…'); files = [INST_T.includes(b.request_type) ? await instOutFile(b, no, dt, m.sender_email) : await fiOutFile(b, no, dt)]; }
     const { data: id, error } = await sb.rpc('bk_send_request', { p: { mode: 'reply', message_id: m.id, to: m.sender_email, body, files } });
     if (error) { toast('ما اتبعتش: ' + error.message); return; }
     toast('بيتبعت للعميل…');
@@ -1814,7 +1815,7 @@ async function outNotifyMany(list){
   for (const x of ok) {
     const body = tpl.replace(/\{رقم\}/g, x.no).replace(/\{تاريخ\}/g, dateTxt(x.date));
     const fb = full.get(x.id); let files = [];
-    if (att && LETTER_T.includes(fb?.request_type)) { try { files = [INST_T.includes(fb.request_type) ? await instOutFile(fb, x.no, dateTxt(x.date), (mBoxes.find(bx => bx.id === x.m.mailbox_id) || {}).address) : await fiOutFile(fb, x.no, dateTxt(x.date))]; } catch {} }
+    if (att && LETTER_T.includes(fb?.request_type)) { try { files = [INST_T.includes(fb.request_type) ? await instOutFile(fb, x.no, dateTxt(x.date), x.m.sender_email) : await fiOutFile(fb, x.no, dateTxt(x.date))]; } catch {} }
     const { error } = await sb.rpc('bk_send_request', { p: { mode: 'reply', message_id: x.m.id, to: test ? testTo : x.m.sender_email, subject: test ? 'تجربة — رقم الصادر' : undefined, body, files } });
     if (error) bad++; else n++;
     toast(`بيسجّل الإيميلات… ${fmtInt(n + bad)} من ${fmtInt(ok.length)}`);
@@ -4187,7 +4188,7 @@ async function rpDocsPdf(say){
   return { blob, name: `مستندات الحجز ${b.citizen || ''} ${String(b.booking_code || '').split('/')[0]}.pdf`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') };
 }
 const rpBoxAddr = () => (mBoxes.find(b => b.id === rp?.m?.mailbox_id) || {}).address || '';
-const rpFile = async () => { const d = rpData(); if (rp.kind === 'inst') return { blob: await instBuild(instVals(rp.bk, rpBoxAddr(), d.toCode), null), name: `خطاب الأقساط ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; if (rp.kind === 'bm') return { blob: await buildFiDocx('bm', d), name: `خطاب بيتك فى مصر ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; if (rp.kind === 'fi') return { blob: await buildFiDocx('fi', d), name: `خطاب الاستثمار الأجنبى ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; return { blob: await buildReplyForm(rp.kind, d), name: `${'استمارة ' + FORM_TITLE[rp.kind]} ${d.name || ''} ${d.fromCode || ''}.xlsx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; };
+const rpFile = async () => { const d = rpData(); if (rp.kind === 'inst') return { blob: await instBuild(instVals(rp.bk, rp.m?.sender_email, d.toCode), null), name: `خطاب الأقساط ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; if (rp.kind === 'bm') return { blob: await buildFiDocx('bm', d), name: `خطاب بيتك فى مصر ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; if (rp.kind === 'fi') return { blob: await buildFiDocx('fi', d), name: `خطاب الاستثمار الأجنبى ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; return { blob: await buildReplyForm(rp.kind, d), name: `${'استمارة ' + FORM_TITLE[rp.kind]} ${d.name || ''} ${d.fromCode || ''}.xlsx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; };
 async function rpPoll(ids){
   const st = $('#rpSendSt'); let left = ids.slice();
   for (let n = 0; n < 240 && left.length; n++) {
@@ -4244,7 +4245,7 @@ $('#rpModal').addEventListener('click', async e => {
     const ids = [];
     for (const x of mails) { const { data, error } = await sb.rpc('bk_send_request', { p: x }); if (error) { $('#rpSendSt').textContent = 'خطأ: ' + error.message; e.target.disabled = false; return; } ids.push(data); }
     /* نحفظ الخطاب اللي اتبعت (نوعه وبياناته) عشان يتبعت هو نفسه تاني بعد رقم الصادر */
-    if (k === 'inst' && f && !$('#rpTest')?.checked) { const d = rpData(); sb.from('bk_bookings').update({ fi_letter: { kind: 'inst', V: instVals(rp.bk, rpBoxAddr(), d.toCode), at: new Date().toISOString() } }).eq('id', rp.bk.id).then(() => {}); }
+    if (k === 'inst' && f && !$('#rpTest')?.checked) { const d = rpData(); sb.from('bk_bookings').update({ fi_letter: { kind: 'inst', V: instVals(rp.bk, rp.m?.sender_email, d.toCode), at: new Date().toISOString() } }).eq('id', rp.bk.id).then(() => {}); }
     if ((k === 'fi' || k === 'bm') && f && !$('#rpTest')?.checked) { const d = rpData(); sb.from('bk_bookings').update({ fi_letter: { fiVar: d.fiVar || 'inst', land: d.land || '', tname: d.tname || '', toCode: d.toCode || '', name: d.name || '', lines2: d.lines2, lines3: d.lines3, at: new Date().toISOString() } }).eq('id', rp.bk.id).then(() => {}); }
     rpPoll(ids);
   }
