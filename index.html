@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 قايمة المستخدم</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 الموبايل</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -103,6 +103,9 @@ header.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding
 nav.tabs{display:flex;flex-wrap:wrap;gap:0;flex:1;min-width:0}
 nav.tabs button{background:none;color:#ffffffb0;border-radius:0;border-bottom:3px solid transparent;padding:8px 10px;flex:none;font-size:14px;min-height:40px}
 nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--acc)}
+.syncWarn{background:#fef3f2;border:1px solid #fda29b;color:#b42318;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.syncWarn[hidden]{display:none}
+.syncWarn small{font-weight:400;color:#7a271a}
 .who{display:flex;gap:8px;align-items:center;font-size:13px;flex:none;position:relative}
 #meBtn{display:flex;align-items:center;gap:6px;max-width:220px}
 #meName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -114,7 +117,7 @@ nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--acc)}
 .mmHead span{font-size:12px;color:#666}
 .meMenu button{background:none;border:0;color:var(--ink);text-align:right;padding:9px 10px;border-radius:8px;min-height:38px;font-size:14px}
 .meMenu button:hover,.meMenu button:focus-visible{background:#0000000d}
-@media (max-width:700px){#meName,.car{display:none}#meBtn{padding:4px}.who{position:absolute;top:8px;left:12px}header.top .wrap{position:relative}nav.tabs{padding-left:46px}}
+@media (max-width:700px){#meName,.car{display:none}#meBtn{padding:4px}.who{position:absolute;top:8px;left:12px}header.top .wrap{position:relative}nav.tabs{margin-left:46px}}
 .badge{background:var(--acc);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .who button{background:transparent;border:1px solid #ffffff55;min-height:32px;padding:3px 10px;font-size:13px}
 main{padding-block:16px 40px}
@@ -135,10 +138,32 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 .chip{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;background:#efede8}
 .chip.y{background:var(--g1bg);color:#7a5c00}.chip.ok{background:#eaf4ea;color:var(--ok)}
 @media(max-width:600px){.head h2{font-size:22px}}
+/* ===== الموبايل: هيدر أصغر، تبويبات في سطر واحد بتتسحب، والجداول كروت ===== */
+@media(max-width:700px){
+  .band .wrap{grid-template-columns:auto minmax(0,1fr) auto;padding-block:6px}
+  .band .ttl{grid-column:auto;order:0}
+  .band .logo{height:38px}
+  .band .ttl p{font-size:16px}.band .ttl h1{display:none}
+  nav.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{scroll-snap-align:start;padding:8px 12px}
+  table.mcard,table.mcard tbody{display:block;width:100%}
+  table.mcard thead{display:none}
+  table.mcard tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  table.mcard td{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere;text-align:right}
+  table.mcard td[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);font-weight:600;margin-bottom:1px}
+  table.mcard td[colspan]{grid-column:1/-1}
+  #sTbl td:nth-child(3){grid-column:1/-1;order:-2;font-size:16px}
+  #sTbl td:nth-child(3)::before,#sTbl td:nth-child(2)::before{display:none !important}
+  #sTbl td:nth-child(2){order:-3;grid-column:1/-1;font-size:12px}
+  #sTbl td:nth-child(1){order:99;grid-column:1/-1;width:auto;padding:4px 0 0}
+  #sTbl td:nth-child(1) .open{width:100%}
+  table.mcard td:last-child:empty{display:none}
+}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 قايمة المستخدم</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 الموبايل</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -158,6 +183,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </div></header>
 
 <main class="wrap">
+<div id="syncWarn" class="syncWarn" role="alert" hidden></div>
 
 <!-- ========== شاشة البحث ========== -->
 <style>
@@ -186,7 +212,7 @@ td.oc{width:1%;padding-inline:8px 4px}
     <select id="sStatus" aria-label="الحالة"><option value="">الحالة: الكل</option></select>
   </div>
   <div class="row"><span id="sCount" class="mute"></span><span class="hint">اضغط "افتح" أو على أي حجز عشان يفتح بكل بياناته وتكتب فيه — ولو البحث طلّع حجز واحد واضغطت Enter، بيفتح على طول</span></div>
-  <div class="tbl"><table>
+  <div class="tbl"><table class="mcard" id="sTbl">
     <thead><tr><th></th><th>م</th><th>المواطن</th><th>الرقم القومى</th><th>كود الحجز</th><th>المبلغ المحول</th><th>نوع الطلب</th><th>رقم العملية</th><th>الحالة</th></tr></thead>
     <tbody id="sBody"></tbody>
   </table></div>
@@ -466,7 +492,7 @@ body.inrec .band{display:none}
     <select id="fSt" aria-label="نتيجة المطابقة"><option value="">كل النتايج</option><option>مطابق</option><option>مختلف</option><option>الحجز مش موجود</option><option>الإجمالي مش مقروء</option></select>
   </div>
   <div class="row"><span class="mute" id="fCount"></span></div>
-  <div class="tblwrap"><table class="ftbl fmt" style="background:#fff"><thead><tr><th>اتبعتت</th><th>لـ</th><th>الحجز</th><th>كود الحجز</th><th>إجمالي الاستمارة</th><th>المبلغ المحول</th><th>الفرق</th><th>النتيجة</th><th>مرات</th><th></th></tr></thead><tbody id="fBody"></tbody></table></div>
+  <div class="tblwrap"><table class="ftbl fmt mcard" style="background:#fff"><thead><tr><th>اتبعتت</th><th>لـ</th><th>الحجز</th><th>كود الحجز</th><th>إجمالي الاستمارة</th><th>المبلغ المحول</th><th>الفرق</th><th>النتيجة</th><th>مرات</th><th></th></tr></thead><tbody id="fBody"></tbody></table></div>
   <div class="pager" id="fPager"></div>
 </div>
 
@@ -1353,6 +1379,7 @@ async function enter(){
   if (me.must_change_password) { showPw(true); return; }
   if (isAdmin()) { const r = await sb.from('profiles').select('id,email,full_name,role').order('full_name'); if (!r.error) profiles = r.data; }
   $('#meName').textContent = me.full_name || me.email;
+  syncWatch();
   { const rt = isOwner() ? 'المالك' : isAdmin() ? 'أدمن' : 'مستخدم'; $('#meRole').textContent = isOwner() ? '👑' : isAdmin() ? '🛡' : '👤'; $('#meRoleTxt').textContent = rt; $('#meBtn').title = (me.full_name || me.email) + ' — ' + rt; $('#meName2').textContent = me.full_name || me.email; }
   document.querySelectorAll('.adm').forEach(b => b.hidden = !isAdmin());
   document.querySelectorAll('.own').forEach(b => b.hidden = !isOwner());
@@ -1763,7 +1790,8 @@ async function outgoingNotify(patch, b){
     if (!mBoxes.length) { const r = await sb.from('bk_mailboxes').select('*'); if (r.data) mBoxes = r.data; }
     const box = (mBoxes.find(x => x.id === m.mailbox_id) || {}).address || '';
     const body0 = `تم إصدار الخطاب برقم ( ${no} ) بتاريخ ( ${dt} )`;
-    const ok = await ask('ابعت رقم الصادر للعميل؟', `<p style="margin:0 0 6px">هيتبعت رد على آخر إيميل من <b dir="ltr">${esc(mail)}</b><br><span class="mute">«${esc(m.subject || '')}» — من <span dir="ltr">${esc(box)}</span></span></p><textarea id="ogBody" rows="3" style="width:100%;font:inherit">${esc(body0)}</textarea>${INST_T.includes(b.request_type) ? `<label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="ogAtt" checked> ابعت مرفق خطاب الأقساط (Word) وفيه «بكتابنا رقم ( ${esc(no)} ) بتاريخ ( ${esc(dt)} )»</label>` : ''}${['الاستثمار الأجنبى', 'بيتك فى مصر'].includes(b.request_type) ? `<label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="ogAtt" checked> ابعت مرفق نفس الخطاب اللي اتبعت للعميل (${b.request_type === 'بيتك فى مصر' ? 'بيتك فى مصر' : 'جدية حجز أو سداد أقساط'})، وتحته «تم عمل صادر برقم ( ${esc(no)} ) بتاريخ ( ${esc(dt)} )»</label>` : ''}`,
+    const dw0 = await dupWarn(m.id, [{ mode: 'reply', to: m.sender_email, body: body0 }]);
+    const ok = await ask('ابعت رقم الصادر للعميل؟', dw0 + `<p style="margin:0 0 6px">هيتبعت رد على آخر إيميل من <b dir="ltr">${esc(mail)}</b><br><span class="mute">«${esc(m.subject || '')}» — من <span dir="ltr">${esc(box)}</span></span></p><textarea id="ogBody" rows="3" style="width:100%;font:inherit">${esc(body0)}</textarea>${INST_T.includes(b.request_type) ? `<label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="ogAtt" checked> ابعت مرفق خطاب الأقساط (Word) وفيه «بكتابنا رقم ( ${esc(no)} ) بتاريخ ( ${esc(dt)} )»</label>` : ''}${['الاستثمار الأجنبى', 'بيتك فى مصر'].includes(b.request_type) ? `<label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="ogAtt" checked> ابعت مرفق نفس الخطاب اللي اتبعت للعميل (${b.request_type === 'بيتك فى مصر' ? 'بيتك فى مصر' : 'جدية حجز أو سداد أقساط'})، وتحته «تم عمل صادر برقم ( ${esc(no)} ) بتاريخ ( ${esc(dt)} )»</label>` : ''}`,
       [{ t: 'ابعت', v: 'go' }, { t: 'لأ، مش دلوقتي', v: 'no' }]);
     if (ok !== 'go') return;
     const body = ($('#ogBody')?.value || body0).trim(), att = !!$('#ogAtt')?.checked;
@@ -2755,6 +2783,27 @@ $('#pwForm').addEventListener('submit', async e => {
 });
 $('#pwCancel').addEventListener('click', () => show('app'));
 $('#chgPw').addEventListener('click', () => { meMenu(false); showPw(false); });
+/* الموبايل: كل خانة في الجداول «الكروت» بتاخد اسم العمود بتاعها */
+function mcLabel(tbl){ const hs = tbl.tHead ? [...tbl.tHead.rows[0].cells].map(c => c.textContent.trim()) : []; for (const tb of tbl.tBodies) for (const tr of tb.rows) [...tr.cells].forEach((td, i) => { if (!td.hasAttribute('data-l')) td.dataset.l = td.colSpan > 1 ? '' : (hs[i] || ''); }); }
+document.querySelectorAll('table.mcard').forEach(tbl => { mcLabel(tbl); new MutationObserver(() => mcLabel(tbl)).observe(tbl, { childList: true, subtree: true }); });
+/* التبويب المختار يبان في الشريط على الموبايل */
+document.querySelector('nav.tabs')?.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); });
+/* شريط أحمر لو جهاز إرسال الإيميلات واقف أو فيه إيميلات مستنية من بدري */
+let syncWatchT = null;
+function syncWatch(){
+  clearInterval(syncWatchT);
+  const run = async () => {
+    const { data: h0, error } = await sb.rpc('bk_sync_health'); if (error || !h0) return;
+    const hh = Array.isArray(h0) ? h0[0] : h0, el = $('#syncWarn'); if (!el || !hh?.configured) return;
+    const mins = s => s < 120 ? Math.round(s) + ' ثانية' : Math.round(s / 60) + ' دقيقة';
+    const down = hh.seen_secs == null || hh.seen_secs > 90, stuck = hh.pending > 0 && hh.pending_secs > 60;
+    const hint = (isOwner() || isAdmin()) ? '<small>افتح Outlook والشاشة السودا (برنامج المزامنة) على جهاز الإرسال.</small>' : '<small>بلّغ الأدمن — الإيميلات اللي بتبعتها هتستنى لحد ما الجهاز يشتغل.</small>';
+    if (down) { el.innerHTML = `⚠️ جهاز إرسال الإيميلات مش شغال${hh.seen_secs != null ? ' من ' + mins(hh.seen_secs) : ''}${hh.pending ? ` — فيه ${hh.pending} إيميل مستني` : ''}. ${hint}`; el.hidden = false; }
+    else if (stuck) { el.innerHTML = `⚠️ فيه ${hh.pending} إيميل مستني يتبعت من ${mins(hh.pending_secs)}. ${hint}`; el.hidden = false; }
+    else el.hidden = true;
+  };
+  run(); syncWatchT = setInterval(run, 30000);
+}
 /* قايمة المستخدم (كلمة السر + خروج) */
 function meMenu(open) { $('#meMenu').hidden = !open; $('#meBtn').setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) $('#chgPw').focus(); }
 $('#meBtn').addEventListener('click', e => { e.stopPropagation(); meMenu($('#meMenu').hidden); });
@@ -4219,6 +4268,17 @@ async function rpDocsPdf(say){
 }
 const rpBoxAddr = () => (mBoxes.find(b => b.id === rp?.m?.mailbox_id) || {}).address || '';
 const rpFile = async () => { const d = rpData(); if (rp.kind === 'inst') return { blob: await instBuild(instVals(rp.bk, rp.m?.sender_email, d.toCode), null), name: `خطاب الأقساط ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; if (rp.kind === 'bm') return { blob: await buildFiDocx('bm', d), name: `خطاب بيتك فى مصر ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; if (rp.kind === 'fi') return { blob: await buildFiDocx('fi', d), name: `خطاب الاستثمار الأجنبى ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; return { blob: await buildReplyForm(rp.kind, d), name: `${'استمارة ' + FORM_TITLE[rp.kind]} ${d.name || ''} ${d.fromCode || ''}.xlsx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; };
+/* تحذير قبل التكرار: نفس الإيميل لنفس الشخص اتبعت (أو مستني) في آخر ساعة */
+async function dupWarn(msgId, mails){
+  if (!msgId) return '';
+  const { data } = await sb.rpc('bk_send_recent', { p_message_id: msgId });
+  const rec = Array.isArray(data) ? data : [];
+  const norm = s => String(s || '').trim().toLowerCase();
+  const hit = mails.map(x => rec.filter(r => r.mode === x.mode && norm(r.to) === norm(x.to) && norm(r.body) === norm(x.body))).filter(a => a.length);
+  if (!hit.length) return '';
+  const lst = hit.map(a => { const r = a[a.length - 1]; const min = Math.max(0, Math.round((Date.now() - new Date(r.at)) / 60000)); return `<li><b dir="ltr">${esc(r.to)}</b> — ${r.status === 'pending' ? 'لسه بيتبعت دلوقتي' : 'اتبعت'} من ${min ? min + ' دقيقة' : 'أقل من دقيقة'}${a.length > 1 ? ` (${a.length} مرات)` : ''}</li>`; }).join('');
+  return `<div style="background:#fef3f2;border:1px solid #fda29b;color:#b42318;border-radius:8px;padding:8px 10px;margin:0 0 10px"><b>⚠️ الإيميل ده اتبعت قبل كده:</b><ul style="margin:4px 0 0;padding-inline-start:18px">${lst}</ul><span>لو بعته تاني، هيوصل للشخص مرتين.</span></div>`;
+}
 async function rpPoll(ids, sent){
   const st = $('#rpSendSt'); let left = ids.slice(); const bad = [];
   for (let n = 0; n < 240 && left.length; n++) {
@@ -4278,7 +4338,8 @@ $('#rpModal').addEventListener('click', async e => {
       try { localStorage.setItem('rpTestTo', tt); } catch {}
       mails.forEach(x => { x.to = tt; x.subject = 'تجربة — ' + (x.subject || (x.mode === 'reply' ? 'رد' : '')); });
     }
-    const ok = await ask('إرسال الإيميلات', `<p style="margin:0 0 6px">هيتبعت من Outlook من <b dir="ltr">${esc((mBoxes.find(b => b.id === rp.m.mailbox_id) || {}).address || '')}</b>:</p><ul style="margin:0;padding-inline-start:18px">${mails.map(x => `<li>${x.mode === 'reply' ? 'رد' : 'إيميل جديد'} إلى <b dir="ltr">${esc(x.to)}</b>${x.files.length ? ' + الاستمارة' : ''}</li>`).join('')}</ul>`, [{ t: 'ابعت', v: 'go' }, { t: 'رجوع', v: 'no', cls: 'sec' }]);
+    const dw = $('#rpTest')?.checked ? '' : await dupWarn(rp.m.id, mails);
+    const ok = await ask(dw ? '⚠️ الإيميل ده اتبعت قبل كده' : 'إرسال الإيميلات', dw + `<p style="margin:0 0 6px">هيتبعت من Outlook من <b dir="ltr">${esc((mBoxes.find(b => b.id === rp.m.mailbox_id) || {}).address || '')}</b>:</p><ul style="margin:0;padding-inline-start:18px">${mails.map(x => `<li>${x.mode === 'reply' ? 'رد' : 'إيميل جديد'} إلى <b dir="ltr">${esc(x.to)}</b>${x.files.length ? ' + الاستمارة' : ''}</li>`).join('')}</ul>`, [{ t: dw ? 'ابعت تاني برده' : 'ابعت', v: 'go' }, { t: 'رجوع', v: 'no', cls: 'sec' }]);
     if (ok !== 'go') return;
     rpSaveTo();
     e.target.disabled = true; $('#rpSendSt').textContent = 'بيتسجل...';
