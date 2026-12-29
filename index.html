@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 جهّز الرد من الحجز</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 قراية الجداول</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 جهّز الرد من الحجز</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 قراية الجداول</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -3443,28 +3443,88 @@ const loadScript = src => new Promise((res, rej) => { const s = document.createE
 let pdfJsP = null, tessP = null;
 const loadPdfJs = () => pdfJsP || (pdfJsP = loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(() => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; return pdfjsLib; }));
 const loadTess = () => tessP || (tessP = loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js').then(() => window.Tesseract));
-async function ocrImg(src){ const T = await loadTess(); const r = await T.recognize(src, 'ara+eng'); return r?.data?.text || ''; }
-/* نص أي ملف */
+async function ocrImg(src){ const T = await loadTess(); const r = await T.recognize(src, 'ara+eng', {}, { text: true, blocks: true }); const d = r?.data || {}; const words = (d.words?.length ? d.words : (d.blocks || []).flatMap(b => (b.paragraphs || []).flatMap(p => (p.lines || []).flatMap(l => l.words || [])))).map(w => ({ t: w.text, x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1 })); return { t: r?.data?.text || '', rec: tableFromWords(words) }; }
+/* بيانات الشركة المحول إليها من جدول (بالعناوين): المدينة، المساحة، رقم القطعة، المنطقة، النشاط، اسم الشركة، المبلغ */
+const TO_HDR = [
+  ['city', /مدين/], ['size', /مساح|ساحه|شاحه|مساخ/], ['unit', /قطع|قطف|قطغ/], ['area', /منطق/], ['act', /نشاط|النشا/],
+  ['company', /شرك|فنك|اسم/], ['amount', /مبلغ|ليلغ|المرا/], ['purpose', /غرض|الفات/]
+];
+const TO_HDR_JUNK = /^(المستفيد[هة]?|تحويل[هة]?\.?|التحويل|من|المراد|ال|رقم|م)$/;
+const hdrKey = w => { const n = norm(w).replace(/[^\u0600-\u06FF]/g, ''); if (n.length < 3) return ''; for (const [k, re] of TO_HDR) if (re.test(n)) return k; return ''; };
+/* كلام بإحداثياته (من قارئ الصور أو من PDF مكتوب): بندوّر على سطر العناوين وبعدين نقرا اللي تحته عمود عمود */
+function tableFromWords(words){
+  const ws = words.filter(w => String(w.t || '').trim()).map(w => ({ ...w, cx: (w.x0 + w.x1) / 2, cy: (w.y0 + w.y1) / 2, h: w.y1 - w.y0 }));
+  const hs = ws.map(w => ({ w, k: hdrKey(w.t) })).filter(x => x.k);
+  let best = null;
+  for (const a of hs) {
+    const band = hs.filter(b => Math.abs(b.w.cy - a.w.cy) < Math.max(a.w.h, b.w.h) * 1.6);
+    const keys = new Set(band.map(b => b.k));
+    if (['city', 'size', 'unit', 'area', 'company'].filter(k => keys.has(k)).length >= 3 && (!best || keys.size > best.keys.size)) best = { band, keys };
+  }
+  if (!best) return null;
+  const cols = {}; for (const b of best.band) { if (cols[b.k] == null || b.k === 'company' && /شرك/.test(norm(b.w.t))) cols[b.k] = b.w.cx; }
+  const lineH = best.band.reduce((s, b) => s + b.w.h, 0) / best.band.length;
+  const top = Math.max(...best.band.map(b => b.w.y1));
+  const xs = Object.values(cols), minX = Math.min(...xs) - lineH * 4, maxX = Math.max(...xs) + lineH * 4;
+  const below = ws.filter(w => w.cy > top && w.cy < top + lineH * 7 && w.cx > minX && w.cx < maxX && !TO_HDR_JUNK.test(norm(w.t).replace(/[^\u0600-\u06FF]/g, '')) && !/^[|:;.\-_]+$/.test(w.t));
+  const stop = below.find(w => /مقدم|الاسم|التوقيع/.test(norm(w.t))); const lim = stop ? stop.cy - lineH * 0.3 : Infinity;
+  const out = {};
+  const ordered = Object.entries(cols).sort((a, b) => a[1] - b[1]);
+  for (const w of below.filter(w => w.cy < lim)) {
+    let k = null, d = Infinity; for (const [kk, x] of ordered) { const dd = Math.abs(w.cx - x); if (dd < d) { d = dd; k = kk; } }
+    (out[k] = out[k] || []).push(w);
+  }
+  const res = {};
+  for (const [k, arr] of Object.entries(out)) res[k] = arr.sort((a, b) => Math.abs(a.cy - b.cy) > lineH * 0.6 ? a.cy - b.cy : b.cx - a.cx).map(w => w.t).join(' ');
+  return hdrClean(res);
+}
+/* جداول متقسّمة صفوف (Word / Excel): صف العناوين وبعده صف البيانات */
+function tableFromRows(rows){
+  for (let i = 0; i < rows.length; i++) {
+    const keys = rows[i].map(c => { const n = norm(c).replace(/[^\u0600-\u06FF ]/g, ''); for (const [k, re] of TO_HDR) if (re.test(n)) return k; return ''; });
+    if (['city', 'size', 'unit', 'area', 'company'].filter(k => keys.includes(k)).length < 3) continue;
+    const v = rows.slice(i + 1).find(r => r.some((c, j) => keys[j] && String(c || '').trim())); if (!v) continue;
+    const res = {}; keys.forEach((k, j) => { if (k && String(v[j] || '').trim() && !res[k]) res[k] = String(v[j]).trim(); });
+    return hdrClean(res);
+  }
+  return null;
+}
+/* تنضيف: الكلام عربي بس، والأرقام رقم واحد */
+function hdrClean(res){
+  const out = {};
+  for (const [k, v0] of Object.entries(res || {})) {
+    const v = String(v0 || '').replace(/[\u200e\u200f\u202a-\u202e]/g, '').normalize('NFKC');
+    if (['size', 'unit', 'amount'].includes(k)) { const ns = (v.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []).sort((a, b) => b.length - a.length); if (ns[0]) out[k] = ns[0]; }
+    else { const t = v.split(/\s+/).filter(w => /[\u0600-\u06FF]{2,}/.test(w)).join(' ').replace(/[|:;]+/g, ' ').replace(/\s+/g, ' ').trim(); if (t) out[k] = t; }
+  }
+  return out;
+}
+/* نص أي ملف + جدول بيانات الشركة لو فيه */
 async function fileText(f, r, say){
+  const nk = s => String(s || '').normalize('NFKC');
   try {
-    if (isXl(f)) { const wb = XLSX.read(r.buf, { type: 'array' }); return wb.SheetNames.slice(0, 5).map(n => XLSX.utils.sheet_to_csv(wb.Sheets[n], { FS: ' | ' })).join('\n'); }
-    if (isTxt(f)) return new TextDecoder().decode(r.buf);
-    if (/\.docx$/i.test(f.name)) { const bl = await dxBlocks(r.buf) || []; return bl.map(b => typeof b === 'string' ? b : b.t.map(row => row.join(' | ')).join('\n')).join('\n'); }
+    if (isXl(f)) { const wb = XLSX.read(r.buf, { type: 'array' }); let rec = null; const t = wb.SheetNames.slice(0, 5).map(n => { const rows = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' }).map(rw => rw.map(c => nk(c))); rec = rec || tableFromRows(rows); return rows.map(rw => rw.join(' | ')).join('\n'); }).join('\n'); return { t, rec }; }
+    if (isTxt(f)) return { t: nk(new TextDecoder().decode(r.buf)) };
+    if (/\.docx$/i.test(f.name)) { const bl = await dxBlocks(r.buf) || []; let rec = null; for (const b of bl) if (typeof b !== 'string') rec = rec || tableFromRows(b.t.map(rw => rw.map(nk))); return { t: nk(bl.map(b => typeof b === 'string' ? b : b.t.map(row => row.join(' | ')).join('\n')).join('\n')), rec }; }
     if (isPdf(f)) {
-      const pj = await loadPdfJs(), doc = await pj.getDocument({ data: r.buf.slice() }).promise; let t = '';
-      for (let i = 1; i <= Math.min(doc.numPages, 6); i++) { const pg = await doc.getPage(i); const c = await pg.getTextContent(); t += c.items.map(x => x.str).join(' ') + '\n'; }
-      if (t.replace(/\s/g, '').length > 40) return t;
+      const pj = await loadPdfJs(), doc = await pj.getDocument({ data: r.buf.slice() }).promise; let t = '', rec = null;
+      for (let i = 1; i <= Math.min(doc.numPages, 6); i++) {
+        const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 1 }), c = await pg.getTextContent();
+        t += nk(c.items.map(x => x.str).join(' ')) + '\n';
+        if (!rec) rec = tableFromWords(c.items.filter(x => x.str.trim()).map(x => { const hh = Math.abs(x.transform[3]) || 10, y = vp.height - x.transform[5]; return { t: nk(x.str), x0: x.transform[4], x1: x.transform[4] + x.width, y0: y - hh, y1: y }; }));
+      }
+      if (t.replace(/\s/g, '').length > 40) return { t, rec };
       /* PDF متصوّر: نقرا الصفحات كصور */
       for (let i = 1; i <= Math.min(doc.numPages, 3); i++) {
-        say(`بيقرا صفحة ${i} من «${f.name}» كصورة…`);
-        const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 2 }), cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
-        await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; t += await ocrImg(cv) + '\n';
+        say(`بيقرا صفحة ${i} من «${f.name}» كصورة… (ممكن ياخد دقيقة)`);
+        const pg = await doc.getPage(i), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(4, 2400 / v1.width) }), cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+        await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; const o = await ocrImg(cv); t += o.t + '\n'; rec = rec || o.rec;
       }
-      return t;
+      return { t, rec };
     }
-    if (isImg(f)) { say(`بيقرا الصورة «${f.name}»…`); return await ocrImg(r.blob); }
+    if (isImg(f)) { say(`بيقرا الصورة «${f.name}»… (ممكن ياخد دقيقة)`); return await ocrImg(r.blob); }
   } catch (e) { console.warn('fileText', f.name, e); }
-  return '';
+  return { t: '' };
 }
 /* مرفقات إيميل من Outlook (عن طريق برنامج المزامنة) */
 async function msgFiles(id, say){
@@ -3499,10 +3559,10 @@ async function toFromMail(btn){
     if (!msgs.length) { say('مفيش إيميلات من ' + mail + ' في المنظومة.'); return; }
     const parts = [];
     for (const m of msgs) {
-      parts.push({ src: 'نص الإيميل', t: [m.subject, m.body_text, m.docx ? JSON.stringify(m.docx) : ''].join('\n') });
+      parts.push({ src: 'نص الإيميل', t: [m.subject, m.body_text, m.docx ? JSON.stringify(m.docx) : ''].join('\n').normalize('NFKC') });
       if (m.has_attachments || (m.attachment_names || []).length) {
         const fs = await msgFiles(m.id, say);
-        for (const f of fs) { if (!f.ok || !aKind(f)) continue; say(`بيقرا «${f.name}»…`); const r = await getBlob(f.id); const t = await fileText(f, r, say); if (t) parts.push({ src: f.name, t }); }
+        for (const f of fs) { if (!f.ok || !aKind(f)) continue; say(`بيقرا «${f.name}»…`); const r = await getBlob(f.id); const o = await fileText(f, r, say); if (o.t || o.rec) parts.push({ src: f.name, t: o.t || '', rec: o.rec }); }
       }
     }
     const all = parts.map(p => p.t).join('\n'), na = norm(all);
@@ -3529,7 +3589,15 @@ async function toFromMail(btn){
       setF('to_city', x, cityIn([a.project, a.area].join(' ')) || ff.city);
       done.push(`${a.citizen || ''} — كود ${a.code}`);
     }
-    if (!hits.length && (ff.name || ff.unit || ff.size || ff.city)) {
+    /* جدول «بيانات الشركة المحول إليها» (المدينة، المساحة، رقم القطعة، المنطقة، اسم الشركة، المبلغ) */
+    const tb = parts.map(p => p.rec).find(r => r && ['city', 'size', 'unit', 'area', 'company'].filter(k => r[k]).length >= 2);
+    if (tb) {
+      let n = 0; for (let i = 1; i <= 10; i++) { const x = i === 1 ? '' : '_' + i; if (!['to_project', 'to_unit', 'to_area', 'to_size'].some(k => String($('#f_' + k + x)?.value || '').trim())) { n = i; break; } }
+      if (n) { reveal(n); const x = n === 1 ? '' : '_' + n; let c = 0;
+        c += setF('to_project', x, tb.company); c += setF('to_city', x, cityIn(tb.city || '') || tb.city); c += setF('to_area', x, tb.area); c += setF('to_unit', x, tb.unit); c += setF('to_size', x, tb.size); c += setF('to_amount', x, tb.amount);
+        if (c) done.push(`بيانات الشركة: ${[tb.company, tb.city, tb.area && 'منطقة ' + tb.area, tb.unit && 'قطعة ' + tb.unit, tb.size && tb.size + ' م2'].filter(Boolean).join(' · ')}`); }
+    }
+    if (!hits.length && !tb && (ff.name || ff.unit || ff.size || ff.city)) {
       const n = blockFor(null); if (n) { reveal(n); const x = n === 1 ? '' : '_' + n; setF('to_citizen', x, ff.name); setF('to_unit', x, ff.unit); setF('to_size', x, ff.size); setF('to_city', x, ff.city); setF('to_email', x, emails[0] || ''); done.push('من كلام الإيميل'); }
     }
     say(done.length ? `✓ اتملى: ${done.join('، ')} — راجع البيانات واحفظ (Ctrl+S). (قرا ${parts.length} مصدر)` : `مالقيتش بيانات محول له في ${parts.length} مصدر (الإيميل ومرفقاته). اكتبها بإيدك.`);
