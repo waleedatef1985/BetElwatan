@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 جدية حجز بالكود</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 بيان القطعة المختصر</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 جدية حجز بالكود</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 بيان القطعة المختصر</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -1115,7 +1115,7 @@ const fxNum = v => v == null || v === '' || isNaN(Number(v)) ? null : Number(v);
 function fiLandTxt(b, toCode, fv){
   const blank = v => `(${v ? ' ' + String(v).trim() + ' ' : '      '})`;
   const KS = ['to_unit', 'to_area', 'to_city', 'to_project', 'to_size'], seen = new Set(), out = [];
-  const one = g => `قطعه الارض رقم ${blank(g('to_unit'))} الكائنة بمنطقة ${blank(g('to_area'))} بمساحة ${blank(g('to_size') ? String(g('to_size')).replace(/\s*م2\s*$/, '') + ' م2' : ' م2')} - بمدينة ${blank(g('to_city'))} – المخصصة لشركة ${blank(g('to_project'))}${fv === 'jd' ? '' : ` سجل تجارى (      ) بموجب قرار مجلس ادارة الهيئة رقم 186 بتاريخ 11-02-2024 – لسداد القسط الاول المستحق على الارض فى 26-07-2025.`}`;
+  const one = g => `قطعه الارض رقم ${blank(g('to_unit'))} الكائنة بمنطقة ${blank(g('to_area'))} بمساحة ${blank(g('to_size') ? String(g('to_size')).replace(/\s*م2\s*$/, '') + ' م2' : ' م2')} - بمدينة ${blank(g('to_city'))} – المخصصة لشركة ${blank(g('to_project'))}`;
   for (let n = 1; n <= 10; n++) {
     const s = n === 1 ? '' : '_' + n; if (!KS.some(k => String(b?.[k + s] || '').trim())) continue;
     const key = KS.map(k => norm(b[k + s] || '')).join('|'); if (seen.has(key)) continue; seen.add(key);
@@ -1123,7 +1123,7 @@ function fiLandTxt(b, toCode, fv){
   }
   if (out.length) return out.join('\n');
   const g = k => '';
-  return `قطعه الارض رقم ${blank(g('to_unit'))} الكائنة بمنطقة ${blank(g('to_area'))} بمساحة ${blank(g('to_size') ? String(g('to_size')).replace(/\s*م2\s*$/, '') + ' م2' : ' م2')} - بمدينة ${blank(g('to_city'))} – المخصصة لشركة ${blank(g('to_project'))}${fv === 'jd' ? '' : ` سجل تجارى (      ) بموجب قرار مجلس ادارة الهيئة رقم 186 بتاريخ 11-02-2024 – لسداد القسط الاول المستحق على الارض فى 26-07-2025.`}`;
+  return `قطعه الارض رقم ${blank(g('to_unit'))} الكائنة بمنطقة ${blank(g('to_area'))} بمساحة ${blank(g('to_size') ? String(g('to_size')).replace(/\s*م2\s*$/, '') + ' م2' : ' م2')} - بمدينة ${blank(g('to_city'))} – المخصصة لشركة ${blank(g('to_project'))}`;
 }
 /* بيان الوحدة في خطاب بيتك فى مصر */
 function bmLandTxt(b, toCode){
@@ -4112,7 +4112,7 @@ function rpRender(){
   $('#rpBody').innerHTML = `<div class="rpgrid">${inp('rpName', 'اسم الحاجز', d.name)}${inp('rpNid', 'الرقم القومي', d.nid, 1)}${inp('rpFrom', 'كود حجز المحول منه', d.fromCode, 1)}
       ${FI_LIKE(k) ? inp('rpCard', 'رقم البطاقة', d.card, 1) : ''}${inp('rpTo', FI_LIKE(k) ? `كود حجز ${FORM_TITLE[k]} (المحول إليه)` : 'كود قطعة الأقساط (المحول إليه)', d.toCode, 1)}
       ${k === 'inst' ? inp('rpFinal', 'كود الحجز النهائي', d.finalCode, 1) : ''}</div>
-    ${k === 'fi' ? `<label class="f" style="display:block;margin:6px 0"><span>نوع الخطاب</span><select id="rpFiVar"><option value="inst"${(d.fiVar || rpFiGuess()) === 'inst' ? ' selected' : ''}>لسداد أقساط الاستثمار الأجنبى</option><option value="jd"${(d.fiVar || rpFiGuess()) === 'jd' ? ' selected' : ''}>لجدية حجز على كود … ببوابة الاستثمار الأجنبى</option></select></label><label class="f" style="display:block;margin:6px 0"><span>بيان قطعة الأرض / الوحدة (بيتكتب في الخطاب)</span><textarea id="rpLand" rows="3" style="width:100%">${esc(d.land || fiLandTxt(rp.bk, d.toCode, d.fiVar || rpFiGuess()))}</textarea></label><div class="mute" style="font-size:12px;margin-top:-4px">بيتملى لوحده من «المحول له» في الحجز (رقم القطعة، المنطقة، المساحة، المدينة، والشركة من المشروع المحول له). السجل التجارى اكتبه بإيدك.</div>` : k === 'bm' ? `<label class="f" style="display:block;margin:6px 0"><span>اسم المحول له (في الخطاب)</span><input type="text" id="rpTName" value="${esc(d.tname ?? bmToNames(rp.bk))}"></label><label class="f" style="display:block;margin:6px 0"><span>بيان الوحدة (بيتكتب في خطاب بيتك فى مصر)</span><textarea id="rpLand" rows="3" style="width:100%">${esc(d.land || bmLandTxt(rp.bk, d.toCode))}</textarea></label><div class="mute" style="font-size:12px;margin-top:-4px">بيتملى لوحده من «المحول له» في الحجز (الوحدة، المنطقة، المساحة، المدينة، المشروع، الكود) — كل وحدة مختلفة في سطر.</div>` : ''}
+    ${k === 'fi' ? `<label class="f" style="display:block;margin:6px 0"><span>نوع الخطاب</span><select id="rpFiVar"><option value="inst"${(d.fiVar || rpFiGuess()) === 'inst' ? ' selected' : ''}>لسداد أقساط الاستثمار الأجنبى</option><option value="jd"${(d.fiVar || rpFiGuess()) === 'jd' ? ' selected' : ''}>لجدية حجز على كود … ببوابة الاستثمار الأجنبى</option></select></label><label class="f" style="display:block;margin:6px 0"><span>بيان قطعة الأرض / الوحدة (بيتكتب في الخطاب)</span><textarea id="rpLand" rows="3" style="width:100%">${esc(d.land || fiLandTxt(rp.bk, d.toCode, d.fiVar || rpFiGuess()))}</textarea></label><div class="mute" style="font-size:12px;margin-top:-4px">بيتملى لوحده من «المحول له» في الحجز (رقم القطعة، المنطقة، المساحة، المدينة، والشركة من المشروع المحول له). تقدر تعدّل فيه قبل ما تبعت.</div>` : k === 'bm' ? `<label class="f" style="display:block;margin:6px 0"><span>اسم المحول له (في الخطاب)</span><input type="text" id="rpTName" value="${esc(d.tname ?? bmToNames(rp.bk))}"></label><label class="f" style="display:block;margin:6px 0"><span>بيان الوحدة (بيتكتب في خطاب بيتك فى مصر)</span><textarea id="rpLand" rows="3" style="width:100%">${esc(d.land || bmLandTxt(rp.bk, d.toCode))}</textarea></label><div class="mute" style="font-size:12px;margin-top:-4px">بيتملى لوحده من «المحول له» في الحجز (الوحدة، المنطقة، المساحة، المدينة، المشروع، الكود) — كل وحدة مختلفة في سطر.</div>` : ''}
     ${!d.toCode ? `<p class="mute" style="margin:4px 0">مفيش كود حجز للمحول إليه${rp.bk.to_citizen || rp.bk.to_email ? ` (المحول له: ${esc(rp.bk.to_citizen || '')} <span dir="ltr">${esc(rp.bk.to_email || '')}</span>)` : ''} — عادي، ولو عرفته اكتبه فوق.</p>` : ''}
     <table class="ftbl bkt"><thead><tr><th>✓</th><th>القسم</th><th>المبلغ</th><th>كود الحجز</th><th>اسم المحول</th><th>رقم الحساب</th><th>التاريخ</th><th>رقم العملية</th></tr></thead><tbody>
     ${rp.lines.map((l, i) => `<tr><td><input type="checkbox" id="rpL${i}" checked></td><td><select data-rpsec="${i}"><option value="sec2"${l.sec === 'sec2' ? ' selected' : ''}>الأرصدة</option><option value="sec3"${l.sec === 'sec3' ? ' selected' : ''}>التنشيطيات</option></select></td><td class="ltr">${money(l.amount)}</td><td class="ltr">${esc(l.code)}</td><td>${esc(l.name)}</td><td class="ltr">${esc(l.account)}</td><td>${esc(dateTxt(l.date))}</td><td class="ltr">${esc(l.op)}</td></tr>`).join('') || '<tr><td colspan="8" class="mute">مفيش حوالات</td></tr>'}</tbody></table>
