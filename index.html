@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 المساحة</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 املا من الإيميل</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 المساحة</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 املا من الإيميل</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -224,7 +224,7 @@ body.inrec .band{display:none}
   </div>
   <div class="sec-card s1"><h3><i></i>بيانات الخطاب والتحويل <button type="button" class="opadd" data-madd="tr" title="ضيف تحويل تاني (لحد 10)">+ إضافة تحويل</button></h3><div class="body" id="g1"></div></div>
   <div class="sec-card s2"><h3><i></i>بيانات الحاجز <span class="mute" style="font-weight:600" id="g2note">(للعرض بس)</span></h3><div class="body" id="g2"></div></div>
-  <div class="sec-card s3"><h3><i></i>بيانات المحول له <button type="button" class="opadd" data-madd="to" title="ضيف مواطن محول له تاني (لحد 10)">+ إضافة محول له</button></h3><div class="body" id="g3"></div></div>
+  <div class="sec-card s3"><h3><i></i>بيانات المحول له <button type="button" class="opadd" data-madd="to" title="ضيف مواطن محول له تاني (لحد 10)">+ إضافة محول له</button> <button type="button" class="opadd" id="toMail" title="يقرا إيميل الحاجز ومرفقاته (Word وExcel وPDF وصور) ويملا بيانات المحول له الفاضية">📥 املا من إيميل الحاجز</button></h3><div class="mute" id="toMailSt" style="font-size:13px;margin:0 12px"></div><div class="body" id="g3"></div></div>
 </div>
 
 <!-- ========== الداشبورد والتقارير ========== -->
@@ -3418,6 +3418,108 @@ function allocApply(a, sfx, hint){
   set('to_booking_code', a.code); set('to_citizen', a.citizen); set('to_email', a.email); set('to_project', a.project); set('to_area', a.area); set('to_unit', allocUnitTxt(a)); set('to_size', a.size != null && a.size !== '' ? String(a.size) : '');
   if (hint) hint.textContent = `✓ من تقرير الحجوزات المؤكدة (${ALLOC_KIND[a.kind]}) — كود ${a.code} — ${a.status || ''}`;
 }
+/* ---------- «املا من إيميل الحاجز»: بيقرا الإيميل ومرفقاته (Word، Excel، PDF، صور) ويطلّع بيانات المحول له ---------- */
+const TO_CITIES = ['الشيخ زايد', 'السادس من أكتوبر', '6 أكتوبر', 'أكتوبر الجديدة', 'حدائق أكتوبر', 'القاهرة الجديدة', 'العاصمة الإدارية', 'حدائق العاصمة', 'العبور الجديدة', 'العبور', 'الشروق', 'بدر', 'العاشر من رمضان', 'العلمين الجديدة', 'المنصورة الجديدة', 'دمياط الجديدة', 'المنيا الجديدة', 'أسيوط الجديدة', 'غرب أسيوط', 'سوهاج الجديدة', 'أخميم الجديدة', 'قنا الجديدة', 'الأقصر الجديدة', 'طيبة الجديدة', 'أسوان الجديدة', 'بني سويف الجديدة', 'الفيوم الجديدة', 'السادات', 'برج العرب الجديدة', '15 مايو', 'المستقبل', 'الجلالة', 'رأس الحكمة', 'الإسماعيلية الجديدة', 'سفنكس الجديدة', 'ناصر', 'توشكى', 'بورسعيد'];
+const cityIn = s => { const n = norm(s); return TO_CITIES.find(c => n.includes(norm(c))) || ''; };
+const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('ماقدرتش أحمّل ' + src)); document.head.appendChild(s); });
+let pdfJsP = null, tessP = null;
+const loadPdfJs = () => pdfJsP || (pdfJsP = loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(() => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; return pdfjsLib; }));
+const loadTess = () => tessP || (tessP = loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js').then(() => window.Tesseract));
+async function ocrImg(src){ const T = await loadTess(); const r = await T.recognize(src, 'ara+eng'); return r?.data?.text || ''; }
+/* نص أي ملف */
+async function fileText(f, r, say){
+  try {
+    if (isXl(f)) { const wb = XLSX.read(r.buf, { type: 'array' }); return wb.SheetNames.slice(0, 5).map(n => XLSX.utils.sheet_to_csv(wb.Sheets[n], { FS: ' | ' })).join('\n'); }
+    if (isTxt(f)) return new TextDecoder().decode(r.buf);
+    if (/\.docx$/i.test(f.name)) { const bl = await dxBlocks(r.buf) || []; return bl.map(b => typeof b === 'string' ? b : b.t.map(row => row.join(' | ')).join('\n')).join('\n'); }
+    if (isPdf(f)) {
+      const pj = await loadPdfJs(), doc = await pj.getDocument({ data: r.buf.slice() }).promise; let t = '';
+      for (let i = 1; i <= Math.min(doc.numPages, 6); i++) { const pg = await doc.getPage(i); const c = await pg.getTextContent(); t += c.items.map(x => x.str).join(' ') + '\n'; }
+      if (t.replace(/\s/g, '').length > 40) return t;
+      /* PDF متصوّر: نقرا الصفحات كصور */
+      for (let i = 1; i <= Math.min(doc.numPages, 3); i++) {
+        say(`بيقرا صفحة ${i} من «${f.name}» كصورة…`);
+        const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 2 }), cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+        await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; t += await ocrImg(cv) + '\n';
+      }
+      return t;
+    }
+    if (isImg(f)) { say(`بيقرا الصورة «${f.name}»…`); return await ocrImg(r.blob); }
+  } catch (e) { console.warn('fileText', f.name, e); }
+  return '';
+}
+/* مرفقات إيميل من Outlook (عن طريق برنامج المزامنة) */
+async function msgFiles(id, say){
+  for (let i = 0; i < 25; i++) {
+    const { data, error } = await sb.rpc('bk_attach_request', { p_message: id, p_force: false });
+    if (error || data.status === 'error') return [];
+    if (data.status !== 'pending') return data.files || [];
+    say('بيجيب المرفقات من Outlook…'); await new Promise(r => setTimeout(r, 3000));
+  }
+  return [];
+}
+function toFindFields(txt){
+  const t = norm(txt), out = {};
+  const cityLbl = t.match(/مدين[هة]\s*[:：\-]?\s*([^\n|،,]{2,30})/);
+  out.city = (cityLbl && cityIn(cityLbl[1])) || '';
+  const nm = String(txt).match(/(?:المحول\s*(?:له|لها|اليه|إليه|الية)|لصالح(?:\s*السيد[ةه]?)?|(?:الى|إلى)\s*السيد[ةه]?\s*\/?)\s*[:：\/\-]?\s*([\u0600-\u06FF ]{8,60})/);
+  out.name = nm ? nm[1].replace(/\s+(كود|رقم|بكود|صاحب|والمحجوز|المحجوز).*$/, '').trim() : '';
+  const un = t.match(/(?:قطع[هة]|وحد[هة])\s*(?:ارض\s*)?(?:رقم)?\s*[:：\-]?\s*\(?\s*([0-9]{1,5}[a-z0-9\-\/]*)/i); out.unit = un ? un[1] : '';
+  const sz = t.match(/(?:مساح[هة]|بمساح[هة])\s*[:：\-]?\s*\(?\s*([0-9][0-9,.]*)\s*(?:م2|م ?٢|متر)/); out.size = sz ? sz[1].replace(/,/g, '') : '';
+  return out;
+}
+async function toFromMail(btn){
+  const st = $('#toMailSt'), say = s => { st.textContent = s; };
+  const mail = ($('#f_email')?.value || rec.email || '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { say('الحجز مفيهوش إيميل الحاجز — اكتبه الأول.'); return; }
+  btn.disabled = true;
+  try {
+    say('بيدوّر على إيميلات الحاجز…');
+    const { data: ms, error } = await sb.from('bk_messages').select('id,subject,body_text,docx,has_attachments,attachment_names,dir,received_at').ilike('sender_email', mail).order('received_at', { ascending: false }).limit(8);
+    if (error) throw error;
+    const msgs = (ms || []).filter(m => m.dir !== 'out');
+    if (!msgs.length) { say('مفيش إيميلات من ' + mail + ' في المنظومة.'); return; }
+    const parts = [];
+    for (const m of msgs) {
+      parts.push({ src: 'نص الإيميل', t: [m.subject, m.body_text, m.docx ? JSON.stringify(m.docx) : ''].join('\n') });
+      if (m.has_attachments || (m.attachment_names || []).length) {
+        const fs = await msgFiles(m.id, say);
+        for (const f of fs) { if (!f.ok || !aKind(f)) continue; say(`بيقرا «${f.name}»…`); const r = await getBlob(f.id); const t = await fileText(f, r, say); if (t) parts.push({ src: f.name, t }); }
+      }
+    }
+    const all = parts.map(p => p.t).join('\n'), na = norm(all);
+    /* الأكواد والأرقام القومية والإيميلات اللي في الكلام (من غير بتوع الحاجز نفسه) */
+    const own = new Set([String($('#f_booking_code')?.value || rec.booking_code || '').split('/')[0].trim(), String($('#f_national_id')?.value || rec.national_id || '').trim(), ...OPK.map(k => String($('#f_' + k)?.value || '').trim())].filter(Boolean));
+    const nums = [...new Set((na.match(/\d{6,14}/g) || []).filter(x => !own.has(x)))];
+    const emails = [...new Set((all.match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g) || []).map(x => x.toLowerCase()).filter(x => x !== mail && !/mhud\.gov\.eg$/.test(x)))];
+    say('بيدوّر في تقرير الحجوزات المؤكدة…');
+    const q = [];
+    if (nums.length) { q.push(sb.from('bk_alloc').select(ALLOC_COLS).in('code', nums.slice(0, 150))); q.push(sb.from('bk_alloc').select(ALLOC_COLS).in('nid', nums.filter(x => x.length === 14).slice(0, 80))); }
+    if (emails.length) q.push(sb.from('bk_alloc').select(ALLOC_COLS).in('email', emails.slice(0, 40)));
+    const res = await Promise.all(q), seen = new Set();
+    const hits = res.flatMap(r => r.data || []).filter(a => { const k = a.kind + '|' + a.code; if (seen.has(k) || own.has(String(a.code))) return false; seen.add(k); return true; });
+    const ff = toFindFields(all);
+    /* المكان: اللي كوده نفس الكود، وإلا أول محول له فاضي */
+    const blockFor = a => { for (let n = 1; n <= 10; n++) { const x = n === 1 ? '' : '_' + n; if (a && String($('#f_to_booking_code' + x)?.value || '').trim() === String(a.code)) return n; }
+      for (let n = 1; n <= 10; n++) { const x = n === 1 ? '' : '_' + n; if (!['to_citizen', 'to_booking_code', 'to_email'].some(k => String($('#f_' + k + x)?.value || '').trim())) return n; } return 0; };
+    const reveal = n => { while (shown.to < n) document.querySelector('[data-madd="to"]')?.click(); };
+    const setF = (key, x, val) => { const f = $('#f_' + key + x); if (f && !f.value.trim() && val) { f.value = val; f.dispatchEvent(new Event('input', { bubbles: true })); return 1; } return 0; };
+    const done = [];
+    for (const a of hits.slice(0, 10)) {
+      const n = blockFor(a); if (!n) break; reveal(n); const x = n === 1 ? '' : '_' + n;
+      allocApply(a, x, null);
+      setF('to_city', x, cityIn([a.project, a.area].join(' ')) || ff.city);
+      done.push(`${a.citizen || ''} — كود ${a.code}`);
+    }
+    if (!hits.length && (ff.name || ff.unit || ff.size || ff.city)) {
+      const n = blockFor(null); if (n) { reveal(n); const x = n === 1 ? '' : '_' + n; setF('to_citizen', x, ff.name); setF('to_unit', x, ff.unit); setF('to_size', x, ff.size); setF('to_city', x, ff.city); setF('to_email', x, emails[0] || ''); done.push('من كلام الإيميل'); }
+    }
+    say(done.length ? `✓ اتملى: ${done.join('، ')} — راجع البيانات واحفظ (Ctrl+S). (قرا ${parts.length} مصدر)` : `مالقيتش بيانات محول له في ${parts.length} مصدر (الإيميل ومرفقاته). اكتبها بإيدك.`);
+    if (typeof updateDirty === 'function') updateDirty();
+  } catch (e) { say('خطأ: ' + (e.message || e)); }
+  finally { btn.disabled = false; }
+}
+document.addEventListener('click', e => { const b = e.target.closest('#toMail'); if (b) { e.preventDefault(); toFromMail(b); } });
 document.addEventListener('change', async e => {
   const el = e.target, k = el?.dataset?.k || '';
   const m = /^to_(booking_code|email)(?:_(\d+))?$/.exec(k); if (!m || !el.value.trim()) return;
