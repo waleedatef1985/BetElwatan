@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 إيميلات رقم الصادر</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 رقم الصادر في الداشبورد</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -127,7 +127,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 إيميلات رقم الصادر</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 رقم الصادر في الداشبورد</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -257,7 +257,7 @@ body.inrec .band{display:none}
 .rbox label{display:grid;gap:6px;font-weight:700;font-size:14px;color:var(--mute)}
 </style>
 <div class="panel" id="v-reports" hidden>
-  <div class="head"><div><p class="mute" style="margin:0">كل الأرقام محسوبة من الحجوزات اللي في المنظومة دلوقتي — اضغط على أي نوع طلب عشان تنزّل تقريره</p><h2>الداشبورد حسب نوع الطلب</h2></div><button type="button" class="sec sp" id="dReload">تحديث</button></div>
+  <div class="head"><div><p class="mute" style="margin:0">كل الأرقام محسوبة من الحجوزات اللي في المنظومة دلوقتي — اضغط على أي نوع طلب عشان تنزّل تقريره</p><h2>الداشبورد حسب نوع الطلب</h2></div><div class="row sp"><button type="button" class="acc" id="tOutUp" title="ملف Excel فيه كود الحجز أو الرقم القومى ورقم الصادر وتاريخه — كل حجز بياخد رقمه">⬆ رفع ملف رقم الصادر</button><input type="file" id="tOutFile" accept=".xlsx,.xls,.csv" hidden><button type="button" class="sec" id="dReload">تحديث</button></div></div>
   <div class="tiles" id="dTiles"></div>
   <div class="tiles" id="dTypes" style="grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))"></div>
   <div class="charts">
@@ -475,7 +475,7 @@ body.inrec .band{display:none}
 
 <!-- ========== المتابعة ========== -->
 <div class="panel" id="v-stats" hidden>
-  <div class="head"><h2>المتابعة</h2><div class="row sp"><button type="button" class="sec" id="tReload">تحديث</button><details class="tsel" id="tTypeDd"><summary id="tTypesSum">نوع الطلب: الكل</summary><div class="tsl" id="tTypesList"></div></details><button type="button" class="acc" id="tExport">تنزيل Excel (A3)</button><button type="button" class="sec" id="tOutUp" title="ملف Excel فيه كود الحجز أو الرقم القومى ورقم الصادر وتاريخه — كل حجز بياخد رقمه">⬆ رفع ملف رقم الصادر</button><input type="file" id="tOutFile" accept=".xlsx,.xls,.csv" hidden><select id="tWork" aria-label="أنهي حجوزات في التقارير"><option value="all">الفترة: كل الشغل اللي اتعمل</option><option value="1">شغل النهارده بس</option><option value="7">شغل آخر 7 أيام</option><option value="30">شغل آخر 30 يوم</option><option value="any">كل الحجوزات (حتى الفاضية)</option></select><label class="tdr">يوم الشغل — من<input type="date" id="tFrom"></label><label class="tdr">لحد يوم<input type="date" id="tTo"></label><button type="button" class="sec" id="tDClr" title="شيل التاريخ" hidden>✕</button><button type="button" class="sec" id="tSumX">تقرير مجمع Excel</button><button type="button" class="sec" id="tSumP">تقرير مجمع PDF</button></div></div>
+  <div class="head"><h2>المتابعة</h2><div class="row sp"><button type="button" class="sec" id="tReload">تحديث</button><details class="tsel" id="tTypeDd"><summary id="tTypesSum">نوع الطلب: الكل</summary><div class="tsl" id="tTypesList"></div></details><button type="button" class="acc" id="tExport">تنزيل Excel (A3)</button><select id="tWork" aria-label="أنهي حجوزات في التقارير"><option value="all">الفترة: كل الشغل اللي اتعمل</option><option value="1">شغل النهارده بس</option><option value="7">شغل آخر 7 أيام</option><option value="30">شغل آخر 30 يوم</option><option value="any">كل الحجوزات (حتى الفاضية)</option></select><label class="tdr">يوم الشغل — من<input type="date" id="tFrom"></label><label class="tdr">لحد يوم<input type="date" id="tTo"></label><button type="button" class="sec" id="tDClr" title="شيل التاريخ" hidden>✕</button><button type="button" class="sec" id="tSumX">تقرير مجمع Excel</button><button type="button" class="sec" id="tSumP">تقرير مجمع PDF</button></div></div>
   <div class="tiles" id="tTiles"></div>
   <div class="card"><h3 style="font-size:18px;margin-bottom:10px">نوع الطلب</h3><div id="tTypes"></div></div>
   <div class="card"><h3 style="font-size:18px;margin-bottom:10px">شغل المستخدمين</h3><div class="tbl"><table><thead><tr><th>المستخدم</th><th>حجوزات عدّلها</th><th>النهارده</th><th>آخر تعديل</th></tr></thead><tbody id="tUsers"></tbody></table></div></div>
