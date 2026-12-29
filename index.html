@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 خصم الحوالات</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 الخصم في كل التقارير</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -267,7 +267,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 خصم الحوالات</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 الخصم في كل التقارير</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -1864,7 +1864,7 @@ async function fiDataFromBooking(b){
   const own = String(b.booking_code || '').split('/')[0].trim(), toCode = rpBkTo(b);
   const lines2 = tr.map(x => {
     const rs = bankPick(bank.filter(r => String(r.op_no) === x.op), x.date, x.name), f = fl.find(l => bankSan(l.op) === x.op);
-    return { code: f?.code || own, amount: rs.length ? r2(rs.reduce((s, r) => s + (Number(r.amount) || 0), 0)) : (f?.amount ?? null), op: x.op, date: x.date, name: x.name };
+    return { code: f?.code || own, amount: rs.length ? netOf(rs.reduce((s, r) => s + (Number(r.amount) || 0), 0), rs[0].value_date || rs[0].tx_date || x.date) : (f?.amount ?? null), op: x.op, date: x.date, name: x.name };
   });
   return { name: b.citizen || '', tname: bmToNames(b), lines2, lines3: [], toCode, land: b.request_type === 'بيتك فى مصر' ? bmLandTxt(b, toCode) : fiLandTxt(b, toCode) };
 }
@@ -2213,7 +2213,7 @@ async function opAmountMap(rows, say){
     const fm = new Map(); for (const f of data || []) if (!fm.has(f.form_booking_id)) fm.set(f.form_booking_id, f.form);
     for (const r of miss.slice(i, i + 100)) {
       const lines = fm.get(r.id)?.lines || [], a = out.get(r.id);
-      OPK.forEach((k, j) => { if (!r[k] || a[j] != null) return; const l = lines.find(x => opKey(x.op) && opKey(x.op) === opKey(r[k])); if (l && l.amount != null && !isNaN(Number(l.amount))) a[j] = netOf(l.amount, r[TDK[j]] || l.date); });
+      OPK.forEach((k, j) => { if (!r[k] || a[j] != null) return; const l = lines.find(x => opKey(x.op) && opKey(x.op) === opKey(r[k])); if (l && l.amount != null && !isNaN(Number(l.amount))) a[j] = Number(l.amount); });   // مبالغ الاستمارة بعد الخصم أصلاً
     }
   }
   /* لو فاضل عملية واحدة بس من غير مبلغ: مبلغها = المبلغ المطلوب − مجموع باقي العمليات */
@@ -3692,14 +3692,14 @@ function aCtxRender(){
     <b>ملف الحاجز — م ${r.row_no} — ${esc(r.citizen || '')}</b>
     <span class="mute" style="font-size:13px">الترتيب في الـ PDF: نص الإيميل ← كشف حساب البنك (التحويلات) ← المرفقات اللي تحت. <button type="button" class="sec" id="aCtxClose" style="min-height:28px;padding:2px 10px">شيل الحجز</button></span>
     ${msgs.length ? `<div style="display:grid;gap:2px"><span class="mute">نص إيميل الحاجز:</span>${msgs.map(x => `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-amsg="${x.id}"${ms.has(x.id) ? ' checked' : ''}> ${esc(x.title)} <span class="mute ltr" style="font-size:12px">${esc(when(x.date))}</span></label>`).join('')}</div>` : '<span class="mute">مفيش إيميلات من الحاجز.</span>'}
-    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aCtxOn" checked> <b>كشف حساب البنك</b> — ${fmtN0(aCtx.tr.length)} تحويل، إجمالي الكشف <b class="ltr">${money(aCtx.sum)}</b>${r.transferred_amount != null && r2(Number(r.transferred_amount)) !== aCtx.sum ? ` <span style="color:#b42318">(المبلغ المحول في الحجز ${money(r.transferred_amount)})</span>` : ''}${aCtx.tr.some(x => !x.rs.length) ? ` <span style="color:#b42318">(${aCtx.tr.filter(x => !x.rs.length).length} مش لاقيهم في الكشوف)</span>` : ''}</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aCtxOn" checked> <b>كشف حساب البنك</b> — ${fmtN0(aCtx.tr.length)} تحويل، الصافي بعد الخصم <b class="ltr">${money(aCtx.sum)}</b> <span class="mute">(الكشف ${money(aCtx.gross)} − خصم ${money(aCtx.fees)})</span>${r.transferred_amount != null && r2(Number(r.transferred_amount)) !== aCtx.sum ? ` <span style="color:#b42318">(المبلغ المحول في الحجز ${money(r.transferred_amount)})</span>` : ''}${aCtx.tr.some(x => !x.rs.length) ? ` <span style="color:#b42318">(${aCtx.tr.filter(x => !x.rs.length).length} مش لاقيهم في الكشوف)</span>` : ''}</label>
   </div>`;
 }
 async function aCtxBuild(r){
   const tr = TNK.map((k, i) => ({ name: r[k] || '', op: bankSan(r[OPK[i]]), date: r[TDK[i]] })).filter(x => x.op);
   let bank = []; try { if (tr.length) bank = await bankFind({ ops: tr.map(x => x.op) }, false); } catch {}
-  tr.forEach(x => { x.rs = bankPick(bank.filter(b => String(b.op_no) === x.op), x.date, x.name); x.amount = x.rs.length ? x.rs.reduce((s, b) => s + (Number(b.amount) || 0), 0) : null; });
-  aCtx = { r, tr, sum: r2(tr.reduce((s, x) => s + (x.amount || 0), 0)), msgSel: null };
+  tr.forEach(x => { x.rs = bankPick(bank.filter(b => String(b.op_no) === x.op), x.date, x.name); x.gross = x.rs.length ? x.rs.reduce((s, b) => s + (Number(b.amount) || 0), 0) : null; x.fee = x.rs.length ? feeOf(x.rs[0].value_date || x.rs[0].tx_date || x.date) : 0; x.amount = x.gross == null ? null : r2(x.gross - x.fee); });
+  aCtx = { r, tr, gross: r2(tr.reduce((s, x) => s + (x.gross || 0), 0)), fees: tr.reduce((s, x) => s + (x.fee || 0), 0), sum: r2(tr.reduce((s, x) => s + (x.amount || 0), 0)), msgSel: null };
 }
 /* نص الإيميل زي ما وصل */
 function aMsgHtml(m){
@@ -3720,7 +3720,9 @@ function aStmtHtml(){
     <table style="width:100%;font-size:12px"><tbody><tr>${th('تاريخ الحركة')}${th('نوع الحركة')}${th('رقم المستند')}${th('مدين')}${th('دائن')}${th('وصف الحركة')}</tr>
     ${rows.map(({ b, x }) => b ? `<tr>${td(esc(dateTxt(b.tx_date || b.value_date)), 'white-space:nowrap')}${td('تحويلات سويفت')}${td(esc(b.op_no))}${td('0.00', 'direction:ltr;text-align:left')}${td(esc(money(b.amount)), 'direction:ltr;text-align:left;font-weight:700')}${td(desc(b), 'direction:ltr;text-align:center;width:42%')}</tr>`
       : `<tr><td colspan="6" style="border:1px solid #999;padding:6px;color:#b42318">رقم العملية ${esc(x.op)} (${esc(x.name)}) مش موجود في كشوف البنك المرفوعة على المنظومة</td></tr>`).join('')}
-    <tr><td colspan="4" style="border:1px solid #555;padding:6px;background:#fff2b3;font-weight:700">إجمالي تحويلات الحاجز</td><td style="border:1px solid #555;padding:6px;background:#fff2b3;font-weight:700;direction:ltr;text-align:left">${esc(money(aCtx.sum))}</td><td style="border:1px solid #555;background:#fff2b3"></td></tr></tbody></table>`;
+    <tr><td colspan="4" style="border:1px solid #555;padding:6px;background:#f3f3f3;font-weight:700">إجمالي تحويلات الحاجز (طبقاً للكشف)</td><td style="border:1px solid #555;padding:6px;background:#f3f3f3;font-weight:700;direction:ltr;text-align:left">${esc(money(aCtx.gross))}</td><td style="border:1px solid #555;background:#f3f3f3"></td></tr>
+    <tr><td colspan="4" style="border:1px solid #555;padding:6px;background:#f3f3f3;font-weight:700">خصم مصاريف التحويل (5 دولار قبل 2026/06/22 — 55 دولار من 2026/06/22)</td><td style="border:1px solid #555;padding:6px;background:#f3f3f3;font-weight:700;direction:ltr;text-align:left">${esc(money(aCtx.fees))}</td><td style="border:1px solid #555;background:#f3f3f3"></td></tr>
+    <tr><td colspan="4" style="border:1px solid #555;padding:6px;background:#fff2b3;font-weight:700">صافي تحويلات الحاجز بعد الخصم</td><td style="border:1px solid #555;padding:6px;background:#fff2b3;font-weight:700;direction:ltr;text-align:left">${esc(money(aCtx.sum))}</td><td style="border:1px solid #555;background:#fff2b3"></td></tr></tbody></table>`;
 }
 /* سطر تحت كل صفحة: (1) الاسم - كود … · القسم      رقم الصفحة */
 async function aFooterPng(text, num){
@@ -4013,9 +4015,9 @@ function bankRender(rows, ctx){
   const formOps = new Set((ctx?.ops || []).map(String));
   const groups = new Map();
   for (const r of rows) { const k = r.account || ('— ' + (r.name || '')); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
-  const total = rows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  const total = rows.reduce((s, r) => s + (Number(r.amount) || 0), 0), totalNet = r2(rows.reduce((s, r) => s + (netOf(r.amount, r.value_date || r.tx_date) || 0), 0));
   const missing = [...formOps].filter(o => !rows.some(r => String(r.op_no) === o));
-  $('#bkSum').innerHTML = rows.length ? `<div class="fbig"><div><span class="mute">عدد الحوالات</span><b>${fmtInt(rows.length)}</b></div><div><span class="mute">إجمالي الحوالات</span><b>${money(total)}</b></div><div><span class="mute">عدد الحسابات المحول منها</span><b>${groups.size}</b></div>${ctx?.formTotal != null ? `<div><span class="mute">إجمالي الاستمارة</span><b>${money(ctx.formTotal)}</b></div>` : ''}</div>
+  $('#bkSum').innerHTML = rows.length ? `<div class="fbig"><div><span class="mute">عدد الحوالات</span><b>${fmtInt(rows.length)}</b></div><div><span class="mute">إجمالي الحوالات (الكشف)</span><b>${money(total)}</b></div><div><span class="mute">بعد خصم المصاريف</span><b>${money(totalNet)}</b></div><div><span class="mute">عدد الحسابات المحول منها</span><b>${groups.size}</b></div>${ctx?.formTotal != null ? `<div><span class="mute">إجمالي الاستمارة</span><b>${money(ctx.formTotal)}</b></div>` : ''}</div>
     ${ctx?.title ? `<p class="mute" style="margin:6px 0 0">${esc(ctx.title)}</p>` : ''}
     ${missing.length ? `<p style="margin:6px 0 0;color:#b42318;font-weight:700">أرقام عمليات في الاستمارة مش موجودة في كشوف البنك اللي اتستوردت: ${missing.map(esc).join('، ')}</p>` : ''}` : '<p class="mute">مفيش حوالات بالبيانات دي في كشوف البنك اللي اتستوردت.</p>';
   $('#bkBody').innerHTML = [...groups.entries()].map(([k, rs]) => {
@@ -4044,22 +4046,22 @@ function bankFromForm(f, title){
 }
 $('#bkX').addEventListener('click', async () => {
   const { rows, ctx } = bankLast; if (!rows.length) return;
-  const head = ['التاريخ', 'رقم العملية', 'اسم المحول', 'رقم الحساب', 'كود الحجز', 'المبلغ', 'البيان', 'المصدر'];
-  const body = rows.map(r => [dateTxt(r.value_date || r.tx_date), r.op_no || '', r.name || '', r.account || '', (r.codes || []).join(' / '), Number(r.amount) || 0, r.info || '', BANK_SRC[r.src] || r.src]);
+  const head = ['التاريخ', 'رقم العملية', 'اسم المحول', 'رقم الحساب', 'كود الحجز', 'المبلغ', 'بعد الخصم', 'البيان', 'المصدر'];
+  const body = rows.map(r => [dateTxt(r.value_date || r.tx_date), r.op_no || '', r.name || '', r.account || '', (r.codes || []).join(' / '), Number(r.amount) || 0, netOf(r.amount, r.value_date || r.tx_date) ?? '', r.info || '', BANK_SRC[r.src] || r.src]);
   const last = body.length + 2;
-  const aoa = [[`كشف حوالات — ${ctx?.title || ''} — ${todayTxt()}`, '', '', '', '', '', '', ''], head, ...body, ['الإجمالي', '', '', '', '', r2(rows.reduce((s, r) => s + (Number(r.amount) || 0), 0)), '', '']];
+  const aoa = [[`كشف حوالات — ${ctx?.title || ''} — ${todayTxt()}`, '', '', '', '', '', '', '', ''], head, ...body, ['الإجمالي', '', '', '', '', r2(rows.reduce((s, r) => s + (Number(r.amount) || 0), 0)), r2(rows.reduce((s, r) => s + (netOf(r.amount, r.value_date || r.tx_date) || 0), 0)), '', '']];
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   const bd = { style: 'thin', color: { rgb: '8C8C8C' } }, border = { top: bd, bottom: bd, left: bd, right: bd };
-  for (let r = 0; r <= last; r++) for (let c = 0; c < 8; c++) {
+  for (let r = 0; r <= last; r++) for (let c = 0; c < 9; c++) {
     const a = XLSX.utils.encode_cell({ r, c }); if (!ws[a]) ws[a] = { t: 's', v: '' };
     ws[a].s = r === 0 ? { font: { bold: true, sz: 13 }, alignment: { horizontal: 'center', wrapText: true } }
       : r === 1 ? { font: { bold: true }, fill: { patternType: 'solid', fgColor: { rgb: 'FFFF00' } }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, border }
-      : { border, alignment: { vertical: 'center', wrapText: c === 6, horizontal: c === 5 ? 'left' : 'right' }, ...(c === 5 ? { numFmt: '#,##0.00' } : {}), ...(r === last ? { font: { bold: true }, fill: { patternType: 'solid', fgColor: { rgb: 'FFF2B3' } } } : {}) };
+      : { border, alignment: { vertical: 'center', wrapText: c === 7, horizontal: c === 5 || c === 6 ? 'left' : 'right' }, ...(c === 5 || c === 6 ? { numFmt: '#,##0.00' } : {}), ...(r === last ? { font: { bold: true }, fill: { patternType: 'solid', fgColor: { rgb: 'FFF2B3' } } } : {}) };
   }
-  { const a = XLSX.utils.encode_cell({ r: last, c: 5 }); ws[a].f = `SUBTOTAL(109,F3:F${last})`; ws[a].t = 'n'; }
-  ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 7 } }];
-  ws['!cols'] = [{ wch: 12 }, { wch: 13 }, { wch: 32 }, { wch: 30 }, { wch: 16 }, { wch: 13 }, { wch: 50 }, { wch: 14 }];
-  ws['!autofilter'] = { ref: `A2:H${last}` };
+  { const a = XLSX.utils.encode_cell({ r: last, c: 5 }); ws[a].f = `SUBTOTAL(109,F3:F${last})`; ws[a].t = 'n'; const g = XLSX.utils.encode_cell({ r: last, c: 6 }); ws[g].f = `SUBTOTAL(109,G3:G${last})`; ws[g].t = 'n'; }
+  ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 8 } }];
+  ws['!cols'] = [{ wch: 12 }, { wch: 13 }, { wch: 32 }, { wch: 30 }, { wch: 16 }, { wch: 13 }, { wch: 13 }, { wch: 50 }, { wch: 14 }];
+  ws['!autofilter'] = { ref: `A2:I${last}` };
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'الحوالات'); wb.Workbook = { Views: [{ RTL: true }] };
   nfFixWb(wb); const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx', compression: false });
   const blob = await XA3.make(buf, { sheetName: 'الحوالات', titleRows: 2, freezeRows: 2, paper: 9, footer: '&Cصفحة &P من &N' });
@@ -4392,7 +4394,7 @@ async function loadBankPick(q){
   let rows = [], note = '';
   try {
     if (q) {
-      rows = (await bankFind(bankParseQuery(q), false)).map(r => ({ op_no: r.op_no, amount: r.amount, name: r.name, account: r.account, date: dateTxt(r.value_date || r.tx_date), code: (r.codes || []).join(' / '), bank: true }));
+      rows = (await bankFind(bankParseQuery(q), false)).map(r => ({ op_no: r.op_no, amount: netOf(r.amount, r.value_date || r.tx_date), gross: r.amount, name: r.name, account: r.account, date: dateTxt(r.value_date || r.tx_date), code: (r.codes || []).join(' / '), bank: true }));
       note = `من كشوف البنك — بحث: ${q}`;
     } else if (recId) {
       const { data } = await sb.from('bk_forms_latest').select('sent_at,form').eq('form_booking_id', recId).order('sent_at', { ascending: false }).limit(1);
@@ -4409,7 +4411,7 @@ async function loadBankPick(q){
   if (seq !== pickSeq || !$('#bkPick')) return;
   pickRows = rows;
   $('#bkPickNote').textContent = note;
-  $('#bkPickBody').innerHTML = rows.length ? rows.map((r, i) => `<tr><td><input type="checkbox" data-pi="${i}" aria-label="اختار التحويل ${esc(r.op_no || '')}"></td><td>${esc(dateTxt(r.date))}</td><td class="ltr">${esc(r.op_no || '')}</td><td class="ltr">${money(r.amount)}</td><td>${esc(r.name || '')}</td><td class="ltr">${esc(r.account || '')}</td><td class="ltr">${esc(r.code || '')}</td><td>${r.bank ? '' : r.inBank ? `<span class="fmchip fm-ok" title="${esc(r.inBank.info || '')}">في البنك${Math.abs(Number(r.inBank.amount) - Number(r.amount)) >= 1 ? ' — بمبلغ ' + money(r.inBank.amount) : ''}</span>` : r.notBank ? '<span class="fmchip fm-miss">مش لاقيها في البنك</span>' : ''}</td></tr>`).join('')
+  $('#bkPickBody').innerHTML = rows.length ? rows.map((r, i) => `<tr><td><input type="checkbox" data-pi="${i}" aria-label="اختار التحويل ${esc(r.op_no || '')}"></td><td>${esc(dateTxt(r.date))}</td><td class="ltr">${esc(r.op_no || '')}</td><td class="ltr">${money(r.amount)}</td><td>${esc(r.name || '')}</td><td class="ltr">${esc(r.account || '')}</td><td class="ltr">${esc(r.code || '')}</td><td>${r.bank ? '' : r.inBank ? `<span class="fmchip fm-ok" title="${esc(r.inBank.info || '')}">في البنك${Math.abs(Number(netOf(r.inBank.amount, r.inBank.value_date || r.inBank.tx_date)) - Number(r.amount)) >= 1 ? ' — بمبلغ ' + money(netOf(r.inBank.amount, r.inBank.value_date || r.inBank.tx_date)) + ' بعد الخصم' : ''}</span>` : r.notBank ? '<span class="fmchip fm-miss">مش لاقيها في البنك</span>' : ''}</td></tr>`).join('')
     : `<tr><td colspan="8" class="mute">${q ? 'مفيش حوالات بالبحث ده في كشوف البنك.' : rec.id ? 'مفيش استمارة مرحلة 11 متبعتة للحجز ده — تقدر تدوّر في كشوف البنك من الخانة اللي فوق.' : 'احفظ الحجز الأول، أو دوّر في كشوف البنك من الخانة اللي فوق.'}</td></tr>`;
   pickSync();
 }
@@ -4525,7 +4527,7 @@ async function rpLoad(){
     let br = []; try { br = await bankFind({ ops: bkTr.map(t => t.op) }, false); } catch {}
     for (const t of bkTr) {
       const rs = br.filter(r => String(r.op_no) === t.op), x = rs[0];
-      lines.push({ amount: rs.length ? rs.reduce((s, r) => s + (Number(r.amount) || 0), 0) : '', code: (x?.codes || [])[0] || code0, name: t.name || x?.name || '', account: x?.account || '',
+      lines.push({ amount: rs.length ? netOf(rs.reduce((s, r) => s + (Number(r.amount) || 0), 0), x.value_date || x.tx_date || t.date) : '', code: (x?.codes || [])[0] || code0, name: t.name || x?.name || '', account: x?.account || '',
                    date: t.date ? dateTxt(t.date) : x ? dateTxt(x.value_date || x.tx_date) : '', op: t.op, sec: x?.src === 'active' ? 'sec3' : 'sec2', on: true, fromBk: true, notBank: !x });
     }
   }
