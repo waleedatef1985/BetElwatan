@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 المطلوب لكل عملية</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 رسايل المالك</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -268,7 +268,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 المطلوب لكل عملية</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 رسايل المالك</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -1495,7 +1495,7 @@ async function enter(){
   if (me.must_change_password) { showPw(true); return; }
   if (isAdmin()) { const r = await sb.from('profiles').select('id,email,full_name,role').order('full_name'); if (!r.error) profiles = r.data; }
   $('#meName').textContent = me.full_name || me.email;
-  syncWatch(); myDay();
+  syncWatch(); myDay(); noteWatch();
   { const rt = isOwner() ? 'المالك' : isAdmin() ? 'أدمن' : 'مستخدم'; $('#meRole').textContent = isOwner() ? '👑' : isAdmin() ? '🛡' : '👤'; $('#meRoleTxt').textContent = rt; $('#meBtn').title = (me.full_name || me.email) + ' — ' + rt; $('#meName2').textContent = me.full_name || me.email; }
   document.querySelectorAll('.adm').forEach(b => b.hidden = !isAdmin());
   document.querySelectorAll('.own').forEach(b => b.hidden = !isOwner());
@@ -2929,7 +2929,7 @@ function renderUsers(){
     <td>${u.role === 'owner' ? '<span class="mute" style="font-size:13px;font-weight:700">المالك بيشوف الأربعة</span>' : u.role === 'admin' ? '<span class="mute" style="font-size:13px;font-weight:700">الأدمن بيشوف الأربعة</span>' : `<div class="mbchk">${mbChecks(u.mailboxes || [], 'uC')}</div>`}</td>
     <td class="mute" style="font-size:13px">${u.last_sign_in ? esc(when(u.last_sign_in)) : 'لسه ما دخلش'}</td>
     <td>${u.disabled ? '<span class="st-off">موقوف</span>' : '<span class="st-on">شغال</span>'}</td>
-    <td><div class="ubtns"><button type="button" class="acc uSave" disabled>حفظ</button><button type="button" class="sec uReset">باسورد جديد</button>${u.id === me.id || u.role === 'owner' ? '' : `<button type="button" class="sec uDis">${u.disabled ? 'تشغيل' : 'إيقاف'}</button>`}</div></td></tr>`).join('');
+    <td><div class="ubtns"><button type="button" class="acc uSave" disabled>حفظ</button><button type="button" class="sec uReset">باسورد جديد</button>${u.id !== me.id && isOwner() ? '<button type="button" class="sec uNote">✉ رسالة</button>' : ''}${u.id === me.id || u.role === 'owner' ? '' : `<button type="button" class="sec uDis">${u.disabled ? 'تشغيل' : 'إيقاف'}</button>`}</div></td></tr>`).join('');
 }
 $('#uBody').addEventListener('input', e => { const tr = e.target.closest('tr'); tr.classList.add('chg'); tr.querySelector('.uSave').disabled = false; });
 $('#uBody').addEventListener('change', e => {
@@ -2939,6 +2939,7 @@ $('#uBody').addEventListener('change', e => {
 $('#uBody').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const tr = b.closest('tr'), u = users.find(x => x.id === tr.dataset.id); if (!u) return;
+  if (b.classList.contains('uNote')) { await noteCompose(u); return; }
   if (b.classList.contains('uSave')) {
     b.disabled = true;
     const mbs = [...tr.querySelectorAll('.uC:checked')].map(i => +i.value);
@@ -3156,6 +3157,34 @@ $('#rBkHist').addEventListener('click', async () => {
       ${ch.length ? `<ul>${ch.slice(0, 25).map(([k, [o, n]]) => `<li>${esc(HIST_LBL[k] || k)}: ${o == null || o === '' ? '' : `<del>${esc(histVal(k, o))}</del> ← `}<ins>${esc(histVal(k, n))}</ins></li>`).join('')}${ch.length > 25 ? `<li>و ${ch.length - 25} تعديل كمان…</li>` : ''}</ul>` : ''}</li>`; }).join('');
   await ask('🕓 سجل الحجز', L.length ? `<ul class="hist">${items}</ul>` : '<p class="mute">لسه مفيش تعديلات متسجلة على الحجز ده.</p>', [{ t: 'قفل', v: 'x' }]);
 });
+/* ===================== رسايل المالك لشخص واحد: بتظهر له أول ما يفتح البرنامج ===================== */
+async function noteCompose(u){
+  const nm = u.full_name || userName(u);
+  const { data: sent } = await sb.rpc('bk_note_sent');
+  const mine = (Array.isArray(sent) ? sent : []).filter(x => x.to_user === u.id).slice(0, 5);
+  const v = await ask(`✉ رسالة لـ ${nm}`, `<p class="mute" style="margin:0 0 6px">الرسالة هتظهر له هو بس، أول ما يفتح البرنامج (أو خلال دقيقة لو فاتحه دلوقتي).</p>
+    <textarea id="ntBody" rows="5" style="width:100%" placeholder="اكتب رسالتك…"></textarea>
+    ${mine.length ? `<p style="margin:10px 0 4px;font-weight:700">آخر رسايل ليه:</p><ul style="margin:0;padding-inline-start:18px;font-size:13px">${mine.map(x => `<li>${esc(String(x.body).slice(0, 80))}${String(x.body).length > 80 ? '…' : ''} — <span class="mute">${esc(when(x.at))}</span> ${x.read_at ? `<b style="color:var(--ok)">✓ قراها ${esc(when(x.read_at))}</b>` : '<b style="color:#b54708">لسه ما قراهاش</b>'}</li>`).join('')}</ul>` : ''}`,
+    [{ t: 'ابعت', v: 'go' }, { t: 'رجوع', v: 'no', cls: 'sec' }]);
+  if (v !== 'go') return;
+  const body = ($('#ntBody')?.value || '').trim(); if (!body) { toast('الرسالة فاضية'); return; }
+  const { error } = await sb.rpc('bk_note_send', { p_to: u.id, p_body: body });
+  toast(error ? 'ما اتبعتتش: ' + error.message : `✓ الرسالة اتبعتت لـ ${nm}`);
+}
+let noteT = null, noteBusy = false;
+async function noteCheck(){
+  if (!me || noteBusy || !$('#dlg').hidden) return;
+  const { data, error } = await sb.rpc('bk_note_mine'); if (error) return;
+  const L = Array.isArray(data) ? data : []; if (!L.length) return;
+  noteBusy = true;
+  try {
+    for (const n of L) {
+      await ask(`📩 رسالة من ${n.from || 'المالك'}`, `<div style="white-space:pre-wrap;font-size:16px;line-height:1.8;background:var(--g1bg);border-radius:10px;padding:12px 14px">${esc(n.body)}</div><p class="mute" style="margin:8px 0 0">${esc(when(n.at))}</p>`, [{ t: 'تمام، قريتها', v: 'ok' }]);
+      await sb.rpc('bk_note_read', { p_id: n.id });
+    }
+  } finally { noteBusy = false; }
+}
+function noteWatch(){ clearInterval(noteT); setTimeout(noteCheck, 1500); noteT = setInterval(noteCheck, 60000); }
 /* شريط أحمر لو جهاز إرسال الإيميلات واقف أو فيه إيميلات مستنية من بدري */
 let syncWatchT = null;
 function syncWatch(){
