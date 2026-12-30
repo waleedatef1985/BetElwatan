@@ -3714,7 +3714,19 @@ $('#mRead').addEventListener('click', async e => {
     return;
   }
   const bk = e.target.closest('button[data-bk]');
-  if (bk) { const fm = mCur?.id; $('#sq').value = bk.dataset.bk; $('#sType').value = ''; $('#sOp').value = ''; $('#sStatus').value = ''; openView('search'); await runSearch(); const i = sRows.findIndex(x => String(x.row_no) === bk.dataset.bk); if (i >= 0) { openRecord(i); recFromMsg = fm; } return; }
+  if (bk) {
+    /* يفتح الحجز نفسه برقمه على طول، من غير ما يدوّر بالرقم في كل الخانات */
+    const fm = mCur?.id;
+    if (view === 'rec' && !(await leaveRecordOk())) return;
+    bk.disabled = true;
+    const { data, error } = await sb.from('bk_bookings').select(LIST_FIELDS).eq('row_no', +bk.dataset.bk).limit(1);
+    bk.disabled = false;
+    if (error) { toast('خطأ: ' + error.message); return; }
+    if (!data?.length) { toast('الحجز م ' + bk.dataset.bk + ' مش موجود'); return; }
+    sSeq++; sPage = 0; sRows = data; sTotal = data.length; renderResults();
+    await openRecord(0); recFromMsg = fm;
+    return;
+  }
   if (e.target.id === 'mSave') {
     const status = mCur.status;
     const note = $('#mNote').value.trim() || null;
