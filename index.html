@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 البيان في الطلب والتحويلات</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 الاستمارة صفحة A4</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -268,7 +268,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 البيان في الطلب والتحويلات</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 الاستمارة صفحة A4</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -3858,7 +3858,8 @@ async function htmlPages(inner, title, one){
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Hc}"><foreignObject x="0" y="0" width="100%" height="100%">${xhtml}</foreignObject></svg>`;
   const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   await new Promise((r, j) => { img.onload = r; img.onerror = () => j(new Error('ماقدرتش أرسم الملف')); });
-  const S = 2, pageH = one ? Hc : Math.round(W * 1.414), out = [];
+  /* one=true: صفحة واحدة دايماً — one='auto': صفحة واحدة لو الملف مش أطول من صفحتين ونص (زي الاستمارة)، وإلا بيتقسم */
+  const A4 = Math.round(W * 1.414), S = 2, pageH = one === true || (one === 'auto' && Hc <= A4 * 2.5) ? Hc : A4, out = [];
   for (let y = 0; y < Hc; y += pageH) {
     const h = Math.min(pageH, Hc - y), c = document.createElement('canvas'); c.width = W * S; c.height = h * S;
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, y, W, h, 0, 0, W * S, h * S);
@@ -3903,7 +3904,7 @@ $('#aPdf').addEventListener('click', async () => {
         const r = await getBlob(f.id);
         if (isPdf(f)) { const src = await PDFDocument.load(r.buf, { ignoreEncryption: true }); (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p)); }
         else if (isImg(f)) { const jpg = /jpe?g/i.test(r.blob.type) || /\.jpe?g$/i.test(f.name); const png = /png/i.test(r.blob.type) || /\.png$/i.test(f.name); await addImg(jpg || png ? r.buf : await imgToPng(r.blob), !jpg); }
-        else { for (const p of await htmlPages(await aInnerHtml(f, r), f.name)) await addImg(p, true); }
+        else { for (const p of await htmlPages(await aInnerHtml(f, r), f.name, 'auto')) await addImg(p, true); }   // الاستمارة في صفحة A4 واحدة
       } catch (err) { bad.push(f.name); }
       mark('مرفق: ' + f.name);
     }
