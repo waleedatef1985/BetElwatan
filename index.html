@@ -4712,7 +4712,9 @@ async function rpOpen(m0, bk0){
   const t = m0 ? '' : dxCur[0]?.info?.type;
   /* نوع الطلب من الإيميل اللي الرسالة جت عليه: baytwatan_foreigninvest = استثمار أجنبي، baytwatan_wallet = قسط */
   const boxAddr = String((mBoxes.find(b => b.id === m.mailbox_id) || {}).address || '').toLowerCase();
-  const kind0 = /بيتك\s*ف[ىي]\s*مصر/.test(String(t || '') + ' ' + (m.subject || '')) ? 'bm' : boxAddr.includes('foreigninvest') ? 'fi' : boxAddr.includes('wallet') ? 'inst' : (/استثمار|اجنب|أجنب/.test(String(t || '') + ' ' + (m.subject || '')) ? 'fi' : 'inst');
+  /* لو فاتح من شاشة الحجز ونوع الطلب متحدد فيه، هو اللي بيحدد الاستمارة قبل صندوق الإيميل أو عنوان الرسالة */
+  const rt0 = String(bk0?.request_type || ''), kindBk = /بيتك/.test(rt0) ? 'bm' : /استثمار|اجنب|أجنب/.test(rt0) ? 'fi' : /قسط/.test(rt0) ? 'inst' : '';
+  const kind0 = kindBk || (/بيتك\s*ف[ىي]\s*مصر/.test(String(t || '') + ' ' + (m.subject || '')) ? 'bm' : boxAddr.includes('foreigninvest') ? 'fi' : boxAddr.includes('wallet') ? 'inst' : (/استثمار|اجنب|أجنب/.test(String(t || '') + ' ' + (m.subject || '')) ? 'fi' : 'inst'));
   rp = { m, kind: kind0, bk: null, lines: [], p10: [], d: {} };
   $('#rpModal').hidden = false; document.body.style.overflow = 'hidden';
   $('#rpWho').textContent = `${m.sender_name || ''} — ${m.sender_email || ''} — ${m.subject || ''}`;
@@ -4732,7 +4734,9 @@ async function rpLoad(){
   const { data: b } = await sb.from('bk_bookings').select(ALL_FIELDS).eq('row_no', +row).maybeSingle();
   if (!b) { $('#rpSt').textContent = `مفيش حجز رقم ${row}`; return; }
   rp.bk = b;
-  if (b.request_type === 'بيتك فى مصر' && rp.kind !== 'bm') { rp.kind = 'bm'; $('#rpKind').value = 'bm'; }
+  /* نوع الطلب المكتوب في الحجز هو اللي بيحدد الاستمارة (ولسه تقدر تغيّره من القايمة يدوي) */
+  { const rt = String(b.request_type || ''), k = /بيتك/.test(rt) ? 'bm' : /استثمار|اجنب|أجنب/.test(rt) ? 'fi' : /قسط/.test(rt) ? 'inst' : '';
+    if (k && rp.kind !== k) { rp.kind = k; $('#rpKind').value = k; } }
   const { data: fl } = await sb.from('bk_forms_latest').select('sent_at,form').eq('form_booking_id', b.id).order('sent_at', { ascending: false }).limit(1);
   const f = fl?.[0]?.form || null;
   const lines = (f?.lines || []).map(l => ({ amount: l.amount, code: l.code || '', name: l.name || '', account: '', date: pickDate(l.date), op: l.op || '', sec: 'sec2', on: true }));
