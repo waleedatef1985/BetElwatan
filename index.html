@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 صورة الرسالة ومن غير صفحات فاضية</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 زرار ابعت رقم الصادر</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -268,7 +268,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 صورة الرسالة ومن غير صفحات فاضية</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 زرار ابعت رقم الصادر</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -621,7 +621,7 @@ body.inrec .band{display:none}
 
 <!-- ========== المتابعة ========== -->
 <div class="panel" id="v-stats" hidden>
-  <div class="head"><h2>المتابعة</h2><div class="row sp"><button type="button" class="sec" id="tReload">تحديث</button><details class="tsel" id="tTypeDd"><summary id="tTypesSum">نوع الطلب: الكل</summary><div class="tsl" id="tTypesList"></div></details><button type="button" class="acc" id="tExport">تنزيل Excel (A3)</button><select id="tWork" aria-label="أنهي حجوزات في التقارير"><option value="all">الفترة: كل الشغل اللي اتعمل</option><option value="1">شغل النهارده بس</option><option value="7">شغل آخر 7 أيام</option><option value="30">شغل آخر 30 يوم</option><option value="any">كل الحجوزات (حتى الفاضية)</option></select><label class="tdr">يوم الشغل — من<input type="date" id="tFrom"></label><label class="tdr">لحد يوم<input type="date" id="tTo"></label><button type="button" class="sec" id="tDClr" title="شيل التاريخ" hidden>✕</button><label class="tpick"><input type="checkbox" id="tPickOn"> أختار حجوزات بعينها</label><button type="button" class="sec" id="tSumX">تقرير مجمع Excel</button><button type="button" class="sec" id="tSumP">تقرير مجمع PDF</button></div></div>
+  <div class="head"><h2>المتابعة</h2><div class="row sp"><button type="button" class="sec" id="tReload">تحديث</button><details class="tsel" id="tTypeDd"><summary id="tTypesSum">نوع الطلب: الكل</summary><div class="tsl" id="tTypesList"></div></details><button type="button" class="acc" id="tExport">تنزيل Excel (A3)</button><select id="tWork" aria-label="أنهي حجوزات في التقارير"><option value="all">الفترة: كل الشغل اللي اتعمل</option><option value="1">شغل النهارده بس</option><option value="7">شغل آخر 7 أيام</option><option value="30">شغل آخر 30 يوم</option><option value="any">كل الحجوزات (حتى الفاضية)</option></select><label class="tdr">يوم الشغل — من<input type="date" id="tFrom"></label><label class="tdr">لحد يوم<input type="date" id="tTo"></label><button type="button" class="sec" id="tDClr" title="شيل التاريخ" hidden>✕</button><label class="tpick"><input type="checkbox" id="tPickOn"> أختار حجوزات بعينها</label><button type="button" class="sec" id="tSumX">تقرير مجمع Excel</button><button type="button" class="sec" id="tSumP">تقرير مجمع PDF</button><button type="button" class="sec" id="tOutSend" title="ابعت للعملاء إيميل «تم إصدار الخطاب برقم…» لحجوزات رقم صادر معيّن">📨 ابعت رقم الصادر</button></div></div>
   <div class="tiles" id="tTiles"></div>
   <div class="card"><h3 style="font-size:18px;margin-bottom:10px">نوع الطلب</h3><div id="tTypes"></div></div>
   <div class="card"><h3 style="font-size:18px;margin-bottom:10px">شغل المستخدمين</h3><div class="tbl"><table><thead><tr><th>المستخدم</th><th>حجوزات عدّلها</th><th>النهارده</th><th>آخر تعديل</th></tr></thead><tbody id="tUsers"></tbody></table></div></div>
@@ -2538,7 +2538,7 @@ $('#remLater').addEventListener('click', () => { remSnooze = Date.now() + 3600e3
 $('#remNotif').addEventListener('click', async e => { e.preventDefault(); try { await Notification.requestPermission(); } catch {} $('#remNotif').hidden = true; });
 setInterval(remCheck, 60e3);
 /* اختيار حجوزات بعينها قبل التقرير المجمع */
-async function pickForReport(rows){
+async function pickForReport(rows, ttl, bt){
   const mineOk = rows.some(r => 'updated_by' in r);
   const html = `<div class="pk"><div class="pkbar"><input type="search" id="pkQ" placeholder="دوّر في القايمة…" aria-label="دوّر في القايمة"><button type="button" class="sec" id="pkAll">الكل</button><button type="button" class="sec" id="pkNone">ولا حاجة</button>${mineOk ? '<label class="pkme"><input type="checkbox" id="pkMine"> اللي أنا عدّلتها بس</label>' : ''}</div>
     <div class="pkl" id="pkL">${rows.map((r, i) => `<label class="pki" data-i="${i}" data-me="${r.updated_by === me?.id ? 1 : 0}" data-s="${esc(norm([r.citizen, ...toNames(r), r.row_no, r.booking_code, r.national_id, r.request_type].join(' ')))}"><input type="checkbox" class="pkc" data-i="${i}" checked><span><b>${bkNameHtml(r)}</b> <small class="mute ltr">م ${r.row_no} · ${esc(String(r.booking_code || '').split('/')[0])}</small></span><span class="mute">${esc(r.request_type || '')}</span><span class="ltr">${r.required_amount == null ? '' : fmt(r.required_amount)}</span></label>`).join('')}</div>
@@ -2550,13 +2550,31 @@ async function pickForReport(rows){
   const onCl = e => { if (e.target.id === 'pkAll' || e.target.id === 'pkNone') { const v = e.target.id === 'pkAll'; vis().forEach(x => { x.querySelector('.pkc').checked = v; }); cnt(); } };
   const box = $('#dlgB'); box.addEventListener('input', onIn); box.addEventListener('change', onIn); box.addEventListener('click', onCl);
   setTimeout(cnt, 0);
-  const r = await ask('اختار الحجوزات اللي في التقرير', html, [{ t: 'اعمل التقرير بالمختار', v: 'go' }, { t: 'رجوع', v: 'no', cls: 'sec' }]);
+  const r = await ask(ttl || 'اختار الحجوزات اللي في التقرير', html, [{ t: bt || 'اعمل التقرير بالمختار', v: 'go' }, { t: 'رجوع', v: 'no', cls: 'sec' }]);
   box.removeEventListener('input', onIn); box.removeEventListener('change', onIn); box.removeEventListener('click', onCl);
   if (r !== 'go') return null;
   const sel = [...document.querySelectorAll('#pkL .pkc:checked')].map(x => rows[+x.dataset.i]);
   if (!sel.length) { toast('ما اخترتش ولا حجز'); return null; }
   return sel;
 }
+/* 📨 ابعت رقم الصادر: تكتب الرقم → يجيب حجوزاته → تختار → نفس شاشة الإرسال بتاعة رفع الملف */
+$('#tOutSend').addEventListener('click', async () => {
+  let last = ''; try { last = localStorage.getItem('tOutNo') || ''; } catch {}
+  const r = await ask('📨 ابعت رقم الصادر', `<label class="f" style="display:block"><span>رقم الصادر</span><input type="text" id="toNo" dir="ltr" value="${esc(last)}" style="width:100%"></label><p class="mute" style="margin:6px 0 0">هيجيب كل الحجوزات اللي عليها الرقم ده، وتختار منهم اللي تبعتلهم.</p>`, [{ t: 'هات الحجوزات', v: 'go' }, { t: 'رجوع', v: 'no', cls: 'sec' }]);
+  if (r !== 'go') return;
+  const no = ($('#toNo')?.value || '').trim(); if (!no) { toast('اكتب رقم الصادر'); return; }
+  try { localStorage.setItem('tOutNo', no); } catch {}
+  const btn = $('#tOutSend'), l0 = btn.textContent; btn.disabled = true; btn.textContent = 'بيجيب…';
+  try {
+    const { data, error } = await sb.from('bk_bookings').select('id,row_no,citizen,national_id,booking_code,request_type,outgoing_no,outgoing_date,updated_by,' + TOK.to_citizen.join(',')).eq('outgoing_no', no).order('row_no').limit(2000);
+    if (error) throw error;
+    if (!data?.length) { toast(`مفيش حجوزات عليها رقم صادر ${no}`); return; }
+    const sel = await pickForReport(data, `حجوزات رقم الصادر ${no} (${fmtInt(data.length)})`, 'كمّل للإرسال');
+    if (!sel) return;
+    await outNotifyMany(sel.map(b => ({ id: b.id, row_no: b.row_no, citizen: b.citizen, no: String(b.outgoing_no), date: b.outgoing_date })));
+  } catch (e) { toast('خطأ: ' + (e.message || e)); }
+  finally { btn.disabled = false; btn.textContent = l0; }
+});
 /* التقرير المجمع: المواطن — اسم المحول — المواطن المحول له — المبلغ المطلوب، وفي الآخر الإجمالي */
 function sumRows(rows, s, OA){
   const showType = s.length !== 1;
