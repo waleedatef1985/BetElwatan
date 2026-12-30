@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 الإشعارات والحالة وإنجازي</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 زرار الحالة أصغر</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -155,7 +155,7 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 .tagc{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-inline-start:6px;white-space:nowrap;vertical-align:middle}
 .tagc.wait{background:#fef0c7;color:#93370d}.tagc.ready{background:#d1fadf;color:#05603a}.tagc.sent{background:#d1e9ff;color:#1849a9}
 html.dark .tagc.wait{background:#4a2c0a;color:#fedf89}html.dark .tagc.ready{background:#0b3d26;color:#a6f4c5}html.dark .tagc.sent{background:#102a56;color:#b2ddff}
-#rTag{min-height:38px;font-weight:700}#rTag.wait{background:#fef0c7;color:#93370d}#rTag.ready{background:#d1fadf;color:#05603a}#rTag.sent{background:#d1e9ff;color:#1849a9}
+.acts #rTag{width:auto;flex:0 0 auto;min-width:0;max-width:200px;min-height:40px;padding:4px 30px 4px 12px;font-size:14px;font-weight:700;border-radius:10px;cursor:pointer;background-color:#fff;border-color:var(--line)}html.dark .acts #rTag{background-color:var(--card,#1f2326)}#rTag.wait{background-color:#fef0c7!important;color:#93370d;border-color:#fdb022!important}#rTag.ready{background-color:#d1fadf!important;color:#05603a;border-color:#32d583!important}#rTag.sent{background-color:#d1e9ff!important;color:#1849a9;border-color:#53b1fd!important}
 .ach{display:grid;gap:12px}.ach-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .ach-k div{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.ach-k span{display:block;font-size:12px;color:var(--mute)}.ach-k b{font-size:22px}
 .ach svg{width:100%;height:auto;display:block}.ach .achb{fill:#2e7d6b}.ach .achb.g{fill:#e0a800}.ach .achb.z{fill:#d0d5dd}.ach text{font:11px system-ui;fill:var(--mute,#667085)}
@@ -275,7 +275,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 الإشعارات والحالة وإنجازي</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 زرار الحالة أصغر</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -370,7 +370,7 @@ body.inrec .band{display:none}
       <button type="button" class="acc" id="rSave" disabled>حفظ (Ctrl+S)</button>
       <button type="button" class="sec" id="rUndo" disabled>إلغاء</button>
       <button type="button" class="sec" id="rBkReply" title="يفتح «جهّز الرد» على آخر إيميل بعته الحاجز، ومنه تبعت الإيميلات">✉ جهّز الرد</button>
-      <select id="rTag" aria-label="حالة المتابعة" title="حالة الحجز (بتتحفظ على طول)"><option value="">🏷 حالة المتابعة</option><option value="wait">⏳ مستني مستند</option><option value="ready">✅ جاهز للصادر</option><option value="sent">📨 اتبعت</option></select>
+      <select id="rTag" aria-label="حالة المتابعة" title="حالة الحجز (بتتحفظ على طول)"><option value="">🏷 الحالة</option><option value="wait">⏳ مستني مستند</option><option value="ready">✅ جاهز للصادر</option><option value="sent">📨 اتبعت</option></select>
       <button type="button" class="sec" id="rBkHist" title="مين عدّل إيه في الحجز ده وإمتى">🕓 السجل</button>
       <button type="button" class="sec" id="rBkWa" title="يفتح واتساب برسالة فيها ملخص الحجز، وانت تختار تبعتها لمين">📤 واتساب</button>
       <button type="button" class="sec" id="rBkPdf" title="الطلب اللي الحاجز بعته + صفحة التحويلات بتاعته من كشوف البنك، في ملف PDF واحد">🖨 PDF الطلب والتحويلات</button>
