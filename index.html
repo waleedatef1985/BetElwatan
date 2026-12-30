@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 قسط + البيانات</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 البيان في الطلب والتحويلات</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -268,7 +268,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 قسط + البيانات</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 البيان في الطلب والتحويلات</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -364,7 +364,6 @@ body.inrec .band{display:none}
       <button type="button" class="sec" id="rBkReply" title="يفتح «جهّز الرد» على آخر إيميل بعته الحاجز، ومنه تبعت الإيميلات">✉ جهّز الرد</button>
       <button type="button" class="sec" id="rBkHist" title="مين عدّل إيه في الحجز ده وإمتى">🕓 السجل</button>
       <button type="button" class="sec" id="rBkWa" title="يفتح واتساب برسالة فيها ملخص الحجز، وانت تختار تبعتها لمين">📤 واتساب</button>
-      <button type="button" class="sec" id="rBkStm" title="بيان الحاجز من تقرير تسجيل المرحلة 11 وبيان المحول له من تقارير الحجوزات المؤكدة">📑 بيان الحاجز والمحول له</button>
       <button type="button" class="sec" id="rBkPdf" title="الطلب اللي الحاجز بعته + صفحة التحويلات بتاعته من كشوف البنك، في ملف PDF واحد">🖨 PDF الطلب والتحويلات</button>
       <button type="button" class="sec rdel" id="rDel" hidden>🗑 مسح الحجز</button>
       <button type="button" class="sec" id="rPrev">السابق</button><button type="button" class="sec" id="rNext">التالي</button>
@@ -3128,16 +3127,6 @@ $('#kpQ').addEventListener('keydown', e => {
 });
 $('#kpL').addEventListener('click', e => { const it = e.target.closest('.kpi'); if (it) kpGo(+it.dataset.i); });
 $('#kp').addEventListener('click', e => { if (e.target.id === 'kp') kpClose(); });
-$('#rBkStm').addEventListener('click', async () => {
-  if (!rec?.id) return; const btn = $('#rBkStm'), t0 = btn.textContent; btn.disabled = true;
-  try {
-    const { PDFDocument } = await loadPdfLib(); const out = await PDFDocument.create(), st = await stmPages(rec, s => btn.textContent = s);
-    for (const png of st.pages) { const im = await out.embedJpg(png), LW = 841.89, LH = 595.28, mg = 24, s = Math.min((LW - 2 * mg) / im.width, (LH - 2 * mg) / im.height); const pg = out.addPage([LW, LH]); pg.drawImage(im, { x: (LW - im.width * s) / 2, y: LH - mg - im.height * s, width: im.width * s, height: im.height * s }); }
-    download(new Blob([await out.save()], { type: 'application/pdf' }), `بيان الحاجز والمحول له ${rec.citizen || ''} ${String(rec.booking_code || '').split('/')[0]}.pdf`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_'));
-    if (!st.found) toast('المحول له مش موجود في تقارير الحجوزات المؤكدة — البيان طلع للحاجز بس');
-  } catch (e) { toast('البيان ما طلعش: ' + e.message); }
-  finally { btn.disabled = false; btn.textContent = t0; }
-});
 /* ===================== مشاركة ملخص الحجز على واتساب ===================== */
 $('#rBkWa').addEventListener('click', () => {
   if (!rec) return;
@@ -3719,7 +3708,7 @@ function aRender(){
   aSync();
 }
 function aSync(){
-  const sel = aAllFiles().filter(x => x.f.sel), ctxOn = !!(aCtx && ($('#aCtxOn')?.checked || aCtx.msgSel?.size));
+  const sel = aAllFiles().filter(x => x.f.sel), ctxOn = !!(aCtx && ($('#aCtxOn')?.checked || $('#aStmOn')?.checked || aCtx.msgSel?.size));
   $('#aBar').hidden = !aItems.length && !aCtx;
   $('#aSel').textContent = (sel.length ? `مختار ${sel.length} ملف` : 'علّم المرفقات اللي عايزها') + (ctxOn ? ' + ملف الحاجز (الإيميل والكشف)' : '');
   $('#aPdf').disabled = !sel.length && !ctxOn; $('#aZip').disabled = !sel.length;
@@ -3735,6 +3724,7 @@ function aCtxRender(){
     <span class="mute" style="font-size:13px">الترتيب في الـ PDF: نص الإيميل ← كشف حساب البنك (التحويلات) ← المرفقات اللي تحت. <button type="button" class="sec" id="aCtxClose" style="min-height:28px;padding:2px 10px">شيل الحجز</button></span>
     ${msgs.length ? `<div style="display:grid;gap:2px"><span class="mute">نص إيميل الحاجز:</span>${msgs.map(x => `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-amsg="${x.id}"${ms.has(x.id) ? ' checked' : ''}> ${esc(x.title)} <span class="mute ltr" style="font-size:12px">${esc(when(x.date))}</span></label>`).join('')}</div>` : '<span class="mute">مفيش إيميلات من الحاجز.</span>'}
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aCtxOn" checked> <b>كشف حساب البنك</b> — ${fmtN0(aCtx.tr.length)} تحويل، الصافي بعد الخصم <b class="ltr">${money(aCtx.sum)}</b> <span class="mute">(الكشف ${money(aCtx.gross)} − خصم ${money(aCtx.fees)})</span>${r.transferred_amount != null && r2(Number(r.transferred_amount)) !== aCtx.sum ? ` <span style="color:#b42318">(المبلغ المحول في الحجز ${money(r.transferred_amount)})</span>` : ''}${aCtx.tr.some(x => !x.rs.length) ? ` <span style="color:#b42318">(${aCtx.tr.filter(x => !x.rs.length).length} مش لاقيهم في الكشوف)</span>` : ''}</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aStmOn" checked> <b>بيان الحاجز والمحول له</b> — من تقرير تسجيل المرحلة 11 وتقارير الحجوزات المؤكدة (صفحات بالعرض)</label>
   </div>`;
 }
 async function aCtxBuild(r){
@@ -3775,7 +3765,7 @@ async function aFooterPng(text, num){
   g.direction = 'ltr'; g.textAlign = 'left'; g.fillText(String(num), 4, 24);
   const b = await new Promise(r => c.toBlob(r, 'image/png')); return new Uint8Array(await b.arrayBuffer());
 }
-document.addEventListener('change', e => { if (e.target.id === 'aCtxOn') aSync(); const mm = e.target.closest?.('[data-amsg]'); if (mm && aCtx) { aCtx.msgSel = aCtx.msgSel || new Set(); mm.checked ? aCtx.msgSel.add(+mm.dataset.amsg) : aCtx.msgSel.delete(+mm.dataset.amsg); aSync(); } });
+document.addEventListener('change', e => { if (e.target.id === 'aCtxOn' || e.target.id === 'aStmOn') aSync(); const mm = e.target.closest?.('[data-amsg]'); if (mm && aCtx) { aCtx.msgSel = aCtx.msgSel || new Set(); mm.checked ? aCtx.msgSel.add(+mm.dataset.amsg) : aCtx.msgSel.delete(+mm.dataset.amsg); aSync(); } });
 
 document.addEventListener('click', e => { if (e.target.id === 'aCtxClose') { aCtx = null; aCtxRender(); aSync(); } });
 /* «جهّز الرد» من شاشة الحجز: بيفتح على آخر إيميل وصل من الحاجز */
@@ -3858,7 +3848,7 @@ async function imgToPng(blob){
 }
 /* Excel / Word / نص → صفحات صور (الجدول بيترسم زي ما بيظهر في «عرض») */
 const A_CSS = 'div.pg{direction:rtl;background:#fff;color:#000;font-family:Arial,Tahoma,sans-serif;font-size:13px;padding:24px;width:1000px;box-sizing:border-box}div.pg h2{font-size:16px;margin:0 0 10px;color:#1f5f5b}div.pg table{border-collapse:collapse;table-layout:fixed;margin:0 auto 12px;font-size:12px}div.pg td{padding:3px 5px;white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:middle}div.pg p{margin:0 0 8px;line-height:1.7}div.pg pre{white-space:pre-wrap;font-family:inherit}';
-async function htmlPages(inner, title){
+async function htmlPages(inner, title, one){
   const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-20000px;top:0';
   host.innerHTML = `<style>${A_CSS}</style><div class="pg">${title ? `<h2>${esc(title)}</h2>` : ''}${inner}</div>`; document.body.appendChild(host);
   const pg = host.querySelector('.pg'); const W = Math.max(1000, pg.scrollWidth), Hc = Math.min(pg.scrollHeight + 4, 14000);
@@ -3868,7 +3858,7 @@ async function htmlPages(inner, title){
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Hc}"><foreignObject x="0" y="0" width="100%" height="100%">${xhtml}</foreignObject></svg>`;
   const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   await new Promise((r, j) => { img.onload = r; img.onerror = () => j(new Error('ماقدرتش أرسم الملف')); });
-  const S = 2, pageH = Math.round(W * 1.414), out = [];
+  const S = 2, pageH = one ? Hc : Math.round(W * 1.414), out = [];
   for (let y = 0; y < Hc; y += pageH) {
     const h = Math.min(pageH, Hc - y), c = document.createElement('canvas'); c.width = W * S; c.height = h * S;
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, y, W, h, 0, 0, W * S, h * S);
@@ -3901,6 +3891,11 @@ $('#aPdf').addEventListener('click', async () => {
       for (const mm of ms || []) { for (const p of await htmlPages(aMsgHtml(mm), '')) await addImg(p, true); mark('رسالة المواطن'); }
     }
     if (aCtx && $('#aCtxOn')?.checked) { btn.textContent = 'بيجهّز كشف حساب البنك…'; for (const p of await htmlPages(aStmtHtml(), '')) await addImg(p, true); mark('كشف حساب البنك'); }
+    if (aCtx && $('#aStmOn')?.checked) {
+      const st = await stmPages(aCtx.r, s => btn.textContent = s);
+      for (const png of st.pages) { const im = await out.embedJpg(png), LW = 841.89, LH = 595.28, s = Math.min((LW - 2 * m) / im.width, (LH - 2 * m - 22) / im.height); const pg = out.addPage([LW, LH]); pg.drawImage(im, { x: (LW - im.width * s) / 2, y: LH - m - im.height * s, width: im.width * s, height: im.height * s }); }
+      mark('بيان الحاجز والمحول له');
+    }
     attFiles = aAllFiles().map(x => x.f);
     for (const { f } of sel) {
       btn.textContent = `بيجهّز… ${++n}/${sel.length}`;
@@ -4625,7 +4620,7 @@ function rpRender(){
       <label class="f"><span>إلى</span><input type="text" id="rpTo1" dir="ltr" value="${esc(m.sender_email || '')}"></label>
       ${m.id ? '' : `<label class="f"><span>الموضوع</span><input type="text" id="rpSub1" value="${esc('مشروع بيت الوطن — ' + (rp.bk?.citizen || toNames(rp.bk).join(' / ') || ''))}"></label>`}
       <textarea id="rpBody1" rows="4" data-auto="1">${esc(RP_TXT[k](rpData()))}</textarea>
-      <label class="mute"><input type="checkbox" id="rpAtt1" checked> ابعت الاستمارة مرفقة</label><label class="mute" style="display:block"><input type="checkbox" id="rpDocs"${k === 'inst' ? ' checked' : ''}> وابعت معاه «مستندات الحجز» (PDF): إيميل العميل + بيانات الحاجز من تقرير تسجيل المرحلة 11 + المحول له من تقارير الحجوزات المؤكدة + استمارة المرحلة 11 <button type="button" class="sec" id="rpDocsDl" style="min-height:28px;padding:2px 10px">⬇ شوفه</button></label></div>
+      <label class="mute"><input type="checkbox" id="rpAtt1" checked> ابعت الاستمارة مرفقة</label><label class="mute" style="display:block"><input type="checkbox" id="rpDocs"${k === 'inst' ? ' checked' : ''}> وابعت معاه «استمارة المرحلة 11» (PDF في صفحة واحدة) <button type="button" class="sec" id="rpDocsDl" style="min-height:28px;padding:2px 10px">⬇ شوفه</button></label></div>
     ${`<div class="rpmail"><b>إيميل للمرحلة 11</b>
       <label class="f"><span>إلى</span><input type="text" id="rpTo2" dir="ltr" value="${RP_P11}"></label>
       <label class="f"><span>الموضوع</span><input type="text" id="rpSub2" value="${esc(`${k === 'inst' ? 'خطاب الأقساط' : 'خطاب ' + FORM_TITLE[k]} — ${d.name} — كود ${d.fromCode}`)}"></label>
@@ -4677,7 +4672,7 @@ async function stmPages(b, say){
   say?.('بيجهّز بيان الحاجز…');
   pages.push(await stmPng(stmHtml('بيان بالمبالغ المسجلة خلال المرحلة الحادية عشر - مشروع بيت الوطن',
     [[b.citizen, b.national_id, b.email, b.phone, String(b.booking_code || '').split('/')[0], b.project, b.area_status, b.plot_no, b.area, m0(b.total_price), m2(b.down_payment), m2(b.transferred_amount), b.status, '']],
-    ['قيمة المبلغ الزائد المطلوب تحويله', m2(b.extra_amount ?? (b.transferred_amount != null && b.down_payment != null ? Number(b.transferred_amount) - Number(b.down_payment) : null))])));
+    ['قيمة المبلغ الزائد المطلوب تحويله', m2(b.extra_amount ?? (b.transferred_amount != null ? Number(b.transferred_amount) - Number(b.down_payment || 0) : null))])));
   const codes = [], mails = [];
   for (let n = 1; n <= 10; n++) { const s = n === 1 ? '' : '_' + n; const c = String(b['to_booking_code' + s] || '').trim(), e = String(b['to_email' + s] || '').trim(); if (c && !codes.includes(c)) codes.push(c); if (e && !mails.includes(e)) mails.push(e); }
   say?.('بيدوّر في تقارير الحجوزات المؤكدة…');
@@ -4698,29 +4693,22 @@ async function rpDocsPdf(say){
   /* الصفحات بتتحفظ JPEG عشان الملف يبقى صغير ويتبعت من غير مشاكل */
   const toJpg = async png => { const im = await createImageBitmap(new Blob([png], { type: 'image/png' })); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0); const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82)); return new Uint8Array(await b.arrayBuffer()); };
   const addHtml = async (inner, title) => { for (const p of await htmlPages(inner, title)) { try { await addImg(await toJpg(p), false); } catch { await addImg(p, true); } } };
-  /* 1) إيميل العميل */
-  say?.('بيجهّز إيميل العميل…');
-  const { data: mm } = m.id ? await sb.from('bk_messages').select('id,subject,received_at,sender_email,body_text').eq('id', m.id).maybeSingle() : { data: null };
-  if (mm) await addHtml(aMsgHtml(mm), 'إيميل العميل');
-  /* 2) بيان الحاجز + 3) بيان المحول له — بنفس شكل الورق (صفحات بالعرض) */
-  { const st = await stmPages(b, say);
-    for (const png of st.pages) { const im = await out.embedJpg(png), LW = 841.89, LH = 595.28, s = Math.min((LW - 2 * mg) / im.width, (LH - 2 * mg) / im.height); const pg = out.addPage([LW, LH]); pg.drawImage(im, { x: (LW - im.width * s) / 2, y: LH - mg - im.height * s, width: im.width * s, height: im.height * s }); }
-    if (!st.found) await addHtml(`<p style="margin:14px 0;color:#b42318">${st.codes.length ? 'كود المحول له (' + esc(st.codes.join('، ')) + ')' : 'المحول له'} مش موجود في تقارير الحجوزات المؤكدة (أراضي حتى 2026/07/07 — وحدات حتى 2025/12/31).</p>`, 'بيانات المحول له'); }
   /* 4) استمارة المرحلة 11 */
   const ff = await formFiles(b.id, say); let fn = 0;
   for (const f of ff.files) {
     if (!f.ok || !aKind(f)) continue; say?.(`بيضيف استمارة المرحلة 11: ${f.name}…`);
     try {
       const r = await getBlob(f.id);
-      if (isPdf(f)) { const src = await PDFDocument.load(r.buf, { ignoreEncryption: true }); (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p)); }
+      if (isPdf(f)) { const src = await PDFDocument.load(r.buf, { ignoreEncryption: true }); const [p0] = await out.copyPages(src, [0]); out.addPage(p0); }   // صفحة واحدة
       else if (isImg(f)) { const jpg = /jpe?g/i.test(r.blob.type) || /\.jpe?g$/i.test(f.name), png = /png/i.test(r.blob.type) || /\.png$/i.test(f.name); await addImg(jpg || png ? r.buf : await imgToPng(r.blob), !jpg); }
-      else await addHtml(await aInnerHtml(f, r), 'استمارة المرحلة 11 — ' + f.name);
+      else { const ps = await htmlPages(await aInnerHtml(f, r), '', true); for (const p of ps) { try { await addImg(await toJpg(p), false); } catch { await addImg(p, true); } } }   // الاستمارة كلها في صفحة واحدة
       fn++;
     } catch {}
+    if (fn) break;   // استمارة واحدة بس
   }
   if (!fn) await addHtml(`<p style="color:#b42318">${ff.form ? 'استمارة المرحلة 11 مالهاش مرفقات اتقرت.' : 'مفيش استمارة مرحلة 11 مربوطة بالحجز ده.'}</p>`, 'استمارة المرحلة 11');
   const blob = new Blob([await out.save()], { type: 'application/pdf' });
-  return { blob, name: `مستندات الحجز ${b.citizen || ''} ${String(b.booking_code || '').split('/')[0]}.pdf`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') };
+  return { blob, name: `استمارة المرحلة 11 ${b.citizen || ''} ${String(b.booking_code || '').split('/')[0]}.pdf`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') };
 }
 const rpBoxAddr = () => (mBoxes.find(b => b.id === rp?.m?.mailbox_id) || {}).address || '';
 const rpFile = async () => { const d = rpData(); if (rp.kind === 'inst') return { blob: await instBuild(instVals(rp.bk, rp.m?.sender_email, d.toCode), null), name: `خطاب الأقساط ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; if (rp.kind === 'bm') return { blob: await buildFiDocx('bm', d), name: `خطاب بيتك فى مصر ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; if (rp.kind === 'fi') return { blob: await buildFiDocx('fi', d), name: `خطاب الاستثمار الأجنبى ${d.name || ''} ${d.fromCode || ''}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; return { blob: await buildReplyForm(rp.kind, d), name: `${'استمارة ' + FORM_TITLE[rp.kind]} ${d.name || ''} ${d.fromCode || ''}.xlsx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_') }; };
@@ -4783,7 +4771,7 @@ $('#rpModal').addEventListener('click', async e => {
   if (e.target.id === 'rpSend' && rp?.bk) {
     const k = rp.kind, f = (($('#rpAtt1')?.checked) || ($('#rpAtt2')?.checked)) ? await rpFile() : null;
     const files = f ? [{ name: f.name, b64: await b64Of(f.blob) }] : [];
-    if ($('#rpDocs')?.checked) { $('#rpSendSt').textContent = 'بيجهّز مستندات الحجز…'; try { const dd = await rpDocsPdf(s => { $('#rpSendSt').textContent = s; }); if (dd) files.push({ name: dd.name, b64: await b64Of(dd.blob) }); } catch (er) { $('#rpSendSt').textContent = 'المستندات ما اتعملتش: ' + (er.message || er); return; } }
+    if ($('#rpDocs')?.checked) { $('#rpSendSt').textContent = 'بيجهّز استمارة المرحلة 11…'; try { const dd = await rpDocsPdf(s => { $('#rpSendSt').textContent = s; }); if (dd) files.push({ name: dd.name, b64: await b64Of(dd.blob) }); } catch (er) { $('#rpSendSt').textContent = 'المستندات ما اتعملتش: ' + (er.message || er); return; } }
     const mails = [rp.m.id ? { mode: 'reply', message_id: rp.m.id, to: $('#rpTo1').value.trim(), body: $('#rpBody1').value.trim(), files: $('#rpAtt1').checked ? files : [] }
       : { mode: 'new', mailbox_id: rp.m.mailbox_id, to: $('#rpTo1').value.trim(), subject: ($('#rpSub1')?.value || '').trim() || 'مشروع بيت الوطن', body: $('#rpBody1').value.trim(), files: $('#rpAtt1').checked ? files : [] }];
     if ($('#rpTo2')?.value.trim()) mails.push({ mode: 'new', message_id: rp.m.id || undefined, mailbox_id: rp.m.id ? undefined : rp.m.mailbox_id, to: $('#rpTo2').value.trim(), subject: $('#rpSub2').value.trim(), body: $('#rpBody2').value.trim(), files: $('#rpAtt2').checked ? files : [] });
