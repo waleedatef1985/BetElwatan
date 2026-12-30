@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 زرار الحالة أصغر</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 الرد من صندوق الشغل</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -275,7 +275,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 زرار الحالة أصغر</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 الرد من صندوق الشغل</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -4775,6 +4775,13 @@ document.addEventListener('input', e => {
   const v = e.target.value.trim() ? 'jd' : 'inst'; if (sel.value !== v) { sel.value = v; rp.d.fiVar = v; sel.dispatchEvent(new Event('change', { bubbles: true })); }
 });
 document.addEventListener('change', e => { if (e.target.id === 'rpFiVar' && e.isTrusted) e.target.dataset.manual = '1'; });
+/* الصندوق اللي يتبعت منه: على حسب نوع الشغل (بيتك فى مصر / الاستثمار الأجنبى / الأقساط)، مش على حسب الصندوق اللي الرسالة وصلت عليه */
+const RP_KIND_BOX = { bm: /beitak/i, fi: /foreign/i, inst: /wallet/i };
+function rpFromBox(){
+  if (rp.fromBox && mBoxes.some(b => b.id === rp.fromBox && b.address)) return rp.fromBox;
+  const re = RP_KIND_BOX[rp.kind], hit = re && mBoxes.find(b => b.address && re.test(b.address));
+  return hit ? hit.id : rp.m.mailbox_id;
+}
 function rpRender(){
   const d = rp.d, m = rp.m, k = rp.kind;
   const inp = (id, label, v, ltr) => `<label class="f"><span>${label}</span><input type="text" id="${id}" value="${esc(v || '')}"${ltr ? ' dir="ltr"' : ''}></label>`;
@@ -4788,7 +4795,8 @@ function rpRender(){
     ${rp.p10.some(a => p10Amount(a) > 0) ? `<div class="p10box" style="margin:6px 0"><b>المرحلة العاشرة التكميلية</b> <span class="mute">— بتتكتب في جدول الأرصدة «مبلغ من المرحلة العاشرة التكميلية» وبتتجمع مع الحوالات تحت</span>
       ${rp.p10.map((a, i) => p10Amount(a) > 0 ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rpP10_${i}" checked> كود <span class="ltr">${esc(a.code)}</span> — ${esc(a.status || '')} — <b class="ltr">${money(p10Amount(a))}</b></label>` : '').join('')}</div>` : ''}
     <div class="row"><button type="button" class="sec" id="rpDl">⬇ تنزيل الاستمارة</button><label class="mute"><input type="checkbox" id="rpAmt"> اكتب المبالغ الحقيقية في الجداول (من غيرها المبالغ صفر والمجموع بيتكتب في جملة «تم تحويل المبالغ بمجموع»)</label></div>
-    <div class="rpmail"><b>إيميل للعميل</b> <span class="mute">${m.id ? `(رد على رسالته من ${esc(mLabel(mBoxes.find(b => b.id === m.mailbox_id) || {}))})` : `(إيميل جديد من ${esc(mLabel(mBoxes.find(b => b.id === m.mailbox_id) || {}))} — العميل ما بعتش قبل كده)`}</span>
+    <div class="rpmail"><b>إيميل للعميل</b> <span class="mute">${m.id ? '(رد على رسالته' + (rpFromBox() !== m.mailbox_id ? ` اللي وصلت على ${esc(mLabel(mBoxes.find(b => b.id === m.mailbox_id) || {}))}` : '') + ')' : '(إيميل جديد — العميل ما بعتش قبل كده)'}</span>
+      <label class="f"><span>يتبعت من</span><select id="rpBox">${mBoxes.filter(b => b.address).map(b => `<option value="${b.id}"${b.id === rpFromBox() ? ' selected' : ''}>${esc(mLabel(b))} — ${esc(b.address)}</option>`).join('')}</select></label>
       <label class="f"><span>إلى</span><input type="text" id="rpTo1" dir="ltr" value="${esc(m.sender_email || '')}"></label>
       ${m.id ? '' : `<label class="f"><span>الموضوع</span><input type="text" id="rpSub1" value="${esc('مشروع بيت الوطن — ' + (rp.bk?.citizen || toNames(rp.bk).join(' / ') || ''))}"></label>`}
       <textarea id="rpBody1" rows="4" data-auto="1">${esc(RP_TXT[k](rpData()))}</textarea>
@@ -4916,7 +4924,8 @@ const rpCloseIt = () => { $('#rpModal').hidden = true; document.body.style.overf
 $('#rpClose').addEventListener('click', rpCloseIt);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#rpModal').hidden && $('#dlg').hidden) rpCloseIt(); });
 $('#rpModal').addEventListener('change', e => {
-  if (e.target.id === 'rpKind' && rp) { if (rp.bk) rpData(); rp.kind = e.target.value; if (rp.bk) rpRender(); }
+  if (e.target.id === 'rpKind' && rp) { if (rp.bk) rpData(); rp.kind = e.target.value; rp.fromBox = 0; if (rp.bk) rpRender(); }
+  if (e.target.id === 'rpBox' && rp) rp.fromBox = +e.target.value;
   if (e.target.id === 'rpBk') { $('#rpRow').style.display = e.target.value ? 'none' : ''; if (e.target.value) rpLoad(); }
   const s = e.target.closest('[data-rpsec]'); if (s && rp) rp.lines[+s.dataset.rpsec].sec = s.value;
   if (/^rp(L|P10_)\d+$/.test(e.target.id)) rpAutoText();
@@ -4944,9 +4953,11 @@ $('#rpModal').addEventListener('click', async e => {
     const k = rp.kind, f = (($('#rpAtt1')?.checked) || ($('#rpAtt2')?.checked)) ? await rpFile() : null;
     const files = f ? [{ name: f.name, b64: await b64Of(f.blob) }] : [];
     if ($('#rpDocs')?.checked) { $('#rpSendSt').textContent = 'بيجهّز استمارة المرحلة 11…'; try { const dd = await rpDocsPdf(s => { $('#rpSendSt').textContent = s; }); if (dd) files.push({ name: dd.name, b64: await b64Of(dd.blob) }); } catch (er) { $('#rpSendSt').textContent = 'المستندات ما اتعملتش: ' + (er.message || er); return; } }
+    const fb = +($('#rpBox')?.value || 0) || rpFromBox();
     const mails = [rp.m.id ? { mode: 'reply', message_id: rp.m.id, to: $('#rpTo1').value.trim(), body: $('#rpBody1').value.trim(), files: $('#rpAtt1').checked ? files : [] }
       : { mode: 'new', mailbox_id: rp.m.mailbox_id, to: $('#rpTo1').value.trim(), subject: ($('#rpSub1')?.value || '').trim() || 'مشروع بيت الوطن', body: $('#rpBody1').value.trim(), files: $('#rpAtt1').checked ? files : [] }];
     if ($('#rpTo2')?.value.trim()) mails.push({ mode: 'new', message_id: rp.m.id || undefined, mailbox_id: rp.m.id ? undefined : rp.m.mailbox_id, to: $('#rpTo2').value.trim(), subject: $('#rpSub2').value.trim(), body: $('#rpBody2').value.trim(), files: $('#rpAtt2').checked ? files : [] });
+    mails.forEach(x => { x.from_box = fb; if (x.mode === 'new' && !x.message_id) x.mailbox_id = fb; });
     if (!mails[0].to) mails.shift();   // خانة «إلى» فاضية = ماتبعتش الإيميل ده
     if (!mails.length) { $('#rpSendSt').textContent = 'مفيش إيميل له «إلى»'; return; }
     if ($('#rpTest')?.checked) {
@@ -4956,7 +4967,7 @@ $('#rpModal').addEventListener('click', async e => {
       mails.forEach(x => { x.to = tt; x.subject = 'تجربة — ' + (x.subject || (x.mode === 'reply' ? 'رد' : '')); });
     }
     const dw = $('#rpTest')?.checked ? '' : await dupWarn(rp.m.id, mails);
-    const ok = await ask(dw ? '⚠️ الإيميل ده اتبعت قبل كده' : 'إرسال الإيميلات', dw + `<p style="margin:0 0 6px">هيتبعت من Outlook من <b dir="ltr">${esc((mBoxes.find(b => b.id === rp.m.mailbox_id) || {}).address || '')}</b>:</p><ul style="margin:0;padding-inline-start:18px">${mails.map(x => `<li>${x.mode === 'reply' ? 'رد' : 'إيميل جديد'} إلى <b dir="ltr">${esc(x.to)}</b>${x.files.length ? ' + الاستمارة' : ''}</li>`).join('')}</ul>`, [{ t: dw ? 'ابعت تاني برده' : 'ابعت', v: 'go' }, { t: 'رجوع', v: 'no', cls: 'sec' }]);
+    const ok = await ask(dw ? '⚠️ الإيميل ده اتبعت قبل كده' : 'إرسال الإيميلات', dw + `<p style="margin:0 0 6px">هيتبعت من Outlook من <b dir="ltr">${esc((mBoxes.find(b => b.id === fb) || {}).address || '')}</b>:</p><ul style="margin:0;padding-inline-start:18px">${mails.map(x => `<li>${x.mode === 'reply' ? 'رد' : 'إيميل جديد'} إلى <b dir="ltr">${esc(x.to)}</b>${x.files.length ? ' + الاستمارة' : ''}</li>`).join('')}</ul>`, [{ t: dw ? 'ابعت تاني برده' : 'ابعت', v: 'go' }, { t: 'رجوع', v: 'no', cls: 'sec' }]);
     if (ok !== 'go') return;
     rpSaveTo();
     e.target.disabled = true; $('#rpSendSt').textContent = 'بيتسجل...';
