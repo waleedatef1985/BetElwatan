@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 زرار ابعت رقم الصادر</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 الإشعارات والحالة وإنجازي</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -152,6 +152,13 @@ th{background:#efede8;font-weight:700;font-size:14px;position:sticky;top:0;z-ind
 .md-t small{font-size:12px;opacity:.85}
 .md-late{background:#b42318;color:#fff;border:0;border-radius:8px;min-height:28px;padding:2px 10px;font-size:12px;font-weight:700;justify-self:start;margin-top:2px}
 .mitem.late{box-shadow:inset -4px 0 0 #d92d20;background:#fff6f5}
+.tagc{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-inline-start:6px;white-space:nowrap;vertical-align:middle}
+.tagc.wait{background:#fef0c7;color:#93370d}.tagc.ready{background:#d1fadf;color:#05603a}.tagc.sent{background:#d1e9ff;color:#1849a9}
+html.dark .tagc.wait{background:#4a2c0a;color:#fedf89}html.dark .tagc.ready{background:#0b3d26;color:#a6f4c5}html.dark .tagc.sent{background:#102a56;color:#b2ddff}
+#rTag{min-height:38px;font-weight:700}#rTag.wait{background:#fef0c7;color:#93370d}#rTag.ready{background:#d1fadf;color:#05603a}#rTag.sent{background:#d1e9ff;color:#1849a9}
+.ach{display:grid;gap:12px}.ach-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.ach-k div{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.ach-k span{display:block;font-size:12px;color:var(--mute)}.ach-k b{font-size:22px}
+.ach svg{width:100%;height:auto;display:block}.ach .achb{fill:#2e7d6b}.ach .achb.g{fill:#e0a800}.ach .achb.z{fill:#d0d5dd}.ach text{font:11px system-ui;fill:var(--mute,#667085)}
 html.dark .mitem.late{background:#2e1916}
 .latechip{border-radius:99px;padding:0 8px;font-size:12px;font-weight:700;background:#d92d20;color:#fff}
 .md-bar{height:7px;border-radius:99px;background:#ffffff33;overflow:hidden}.md-bar i{display:block;height:100%;background:#f2c200;border-radius:99px;transition:width .6s}
@@ -268,7 +275,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 زرار ابعت رقم الصادر</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 الإشعارات والحالة وإنجازي</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -284,7 +291,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
     <button type="button" data-tab="users" class="own">المستخدمين والصلاحيات</button>
   </nav>
   <div class="who"><button type="button" id="kpBtn" title="بحث سريع عن حجز من أي صفحة (Ctrl+K)" aria-label="بحث سريع عن حجز">🔍<span class="kpk">Ctrl+K</span></button><button type="button" id="meBtn" aria-haspopup="menu" aria-expanded="false"><span class="rIc" id="meRole" aria-hidden="true"></span><span id="meName"></span><span class="car" aria-hidden="true">▾</span></button>
-    <div class="meMenu" id="meMenu" role="menu" hidden><div class="mmHead"><b id="meName2"></b><span id="meRoleTxt"></span></div><button type="button" role="menuitem" id="chgPw">🔑 كلمة السر</button><button type="button" role="menuitem" id="darkTgl">🌙 الوضع الليلي</button><button type="button" role="menuitem" id="logout">↩ خروج</button></div></div>
+    <div class="meMenu" id="meMenu" role="menu" hidden><div class="mmHead"><b id="meName2"></b><span id="meRoleTxt"></span></div><button type="button" role="menuitem" id="chgPw">🔑 كلمة السر</button><button type="button" role="menuitem" id="darkTgl">🌙 الوضع الليلي</button><button type="button" role="menuitem" id="ntfTgl">🔔 شغّل الإشعارات</button><button type="button" role="menuitem" id="achBtn">📈 إنجازي</button><button type="button" role="menuitem" id="logout">↩ خروج</button></div></div>
 </div></header>
 
 <main class="wrap">
@@ -316,6 +323,7 @@ td.oc{width:1%;padding-inline:8px 4px}
       <option value="none">رقم العملية: لسه</option>
     </select>
     <select id="sStatus" aria-label="الحالة"><option value="">الحالة: الكل</option></select>
+    <select id="sTag" aria-label="حالة المتابعة"><option value="">المتابعة: الكل</option><option value="wait">⏳ مستني مستند</option><option value="ready">✅ جاهز للصادر</option><option value="sent">📨 اتبعت</option><option value="__none">من غير حالة</option></select>
   </div>
   <div class="row"><span id="sCount" class="mute"></span><span class="hint">اضغط "افتح" أو على أي حجز عشان يفتح بكل بياناته وتكتب فيه — ولو البحث طلّع حجز واحد واضغطت Enter، بيفتح على طول</span></div>
   <div class="tbl"><table class="mcard" id="sTbl">
@@ -362,6 +370,7 @@ body.inrec .band{display:none}
       <button type="button" class="acc" id="rSave" disabled>حفظ (Ctrl+S)</button>
       <button type="button" class="sec" id="rUndo" disabled>إلغاء</button>
       <button type="button" class="sec" id="rBkReply" title="يفتح «جهّز الرد» على آخر إيميل بعته الحاجز، ومنه تبعت الإيميلات">✉ جهّز الرد</button>
+      <select id="rTag" aria-label="حالة المتابعة" title="حالة الحجز (بتتحفظ على طول)"><option value="">🏷 حالة المتابعة</option><option value="wait">⏳ مستني مستند</option><option value="ready">✅ جاهز للصادر</option><option value="sent">📨 اتبعت</option></select>
       <button type="button" class="sec" id="rBkHist" title="مين عدّل إيه في الحجز ده وإمتى">🕓 السجل</button>
       <button type="button" class="sec" id="rBkWa" title="يفتح واتساب برسالة فيها ملخص الحجز، وانت تختار تبعتها لمين">📤 واتساب</button>
       <button type="button" class="sec" id="rBkPdf" title="الطلب اللي الحاجز بعته + صفحة التحويلات بتاعته من كشوف البنك، في ملف PDF واحد">🖨 PDF الطلب والتحويلات</button>
@@ -933,10 +942,10 @@ const COLS = [
 const GROUPS = { 1: 'بيانات الخطاب والتحويل', 2: 'بيانات الحاجز', 3: 'بيانات المحول له' };
 const label = c => c.h.replace(/\s+/g, ' ').trim();
 const EDIT = COLS.filter(c => c.g !== 2 && !c.calc);
-const ALL_FIELDS = 'id,row_no,' + COLS.map(c => c.k).join(',') + ',updated_at,updated_by,added_at,added_by';
+const ALL_FIELDS = 'id,row_no,' + COLS.map(c => c.k).join(',') + ',updated_at,updated_by,added_at,added_by,tag';
 /* بيانات الحاجز بتتكتب في الحجز الجديد، وتفضل تتعدّل في الحجوزات اللي اتضافت من الموقع */
 const g2Edit = () => !rec.id || !!rec.added_at;
-const LIST_FIELDS = 'id,row_no,citizen,national_id,booking_code,transferred_amount,request_type,' + Array.from({ length: 10 }, (_, i) => i ? `operation_number_${i + 1}` : 'operation_number').join(',') + ',status,' + Array.from({ length: 10 }, (_, i) => 'to_citizen' + (i ? '_' + (i + 1) : '')).join(',');
+const LIST_FIELDS = 'id,row_no,citizen,national_id,booking_code,transferred_amount,request_type,' + Array.from({ length: 10 }, (_, i) => i ? `operation_number_${i + 1}` : 'operation_number').join(',') + ',status,' + Array.from({ length: 10 }, (_, i) => 'to_citizen' + (i ? '_' + (i + 1) : '')).join(',') + ',tag';
 /* اسم يظهر للحجز: اسم الحاجز، ولو فاضي اسم المحول له وجنبه «(المحول له)» */
 const toNames = r => Array.from({ length: 10 }, (_, i) => r?.['to_citizen' + (i ? '_' + (i + 1) : '')]).filter(Boolean);
 const bkNameHtml = r => r?.citizen ? esc(r.citizen) : toNames(r).length ? `${esc(toNames(r).join(' / '))} <span class="toTag">(المحول له)</span>` : '<span class="mute">(من غير اسم)</span>';
@@ -1495,7 +1504,7 @@ async function enter(){
   if (me.must_change_password) { showPw(true); return; }
   if (isAdmin()) { const r = await sb.from('profiles').select('id,email,full_name,role').order('full_name'); if (!r.error) profiles = r.data; }
   $('#meName').textContent = me.full_name || me.email;
-  syncWatch(); myDay(); noteWatch();
+  syncWatch(); myDay(); noteWatch(); ntfStart();
   { const rt = isOwner() ? 'المالك' : isAdmin() ? 'أدمن' : 'مستخدم'; $('#meRole').textContent = isOwner() ? '👑' : isAdmin() ? '🛡' : '👤'; $('#meRoleTxt').textContent = rt; $('#meBtn').title = (me.full_name || me.email) + ' — ' + rt; $('#meName2').textContent = me.full_name || me.email; }
   document.querySelectorAll('.adm').forEach(b => b.hidden = !isAdmin());
   document.querySelectorAll('.own').forEach(b => b.hidden = !isOwner());
@@ -1548,6 +1557,7 @@ function buildQuery(sel, opts){
   const o = $('#sOp').value;
   if (o === 'has') q = q.not('operation_number', 'is', null); else if (o === 'none') q = q.is('operation_number', null);
   const st = $('#sStatus').value; if (st) q = q.eq('status', st);
+  const tg = $('#sTag').value; if (tg === '__none') q = q.is('tag', null); else if (tg) q = q.eq('tag', tg);
   return q.order('row_no');
 }
 let sSeq = 0;
@@ -1567,7 +1577,7 @@ async function runSearch(keepPage){
 function renderResults(){
   const P = CONFIG.PAGE_SIZE, pages = Math.max(1, Math.ceil(sTotal / P));
   $('#sCount').textContent = sTotal ? `${fmtInt(sTotal)} حجز` : 'مفيش نتايج';
-  $('#sBody').innerHTML = sRows.map((r, i) => `<tr tabindex="0" data-i="${i}"><td class="oc"><button type="button" class="open" tabindex="-1">افتح ←</button></td><td class="mute">${r.row_no}</td><td><b>${bkNameHtml(r)}</b></td><td class="ltr">${esc(r.national_id)}</td><td class="ltr" title="${esc(r.booking_code)}">${esc(String(r.booking_code || '').split('/')[0])}</td><td class="ltr">${fmt(r.transferred_amount)}</td><td>${r.request_type ? `<span class="chip y">${esc(r.request_type)}</span>` : '<span class="mute">—</span>'}</td><td class="ltr">${OPK.filter(k => r[k]).map(k => `<span class="chip ok">${esc(r[k])}</span>`).join(' ') || '<span class="mute">—</span>'}</td><td>${esc(r.status)}</td></tr>`).join('')
+  $('#sBody').innerHTML = sRows.map((r, i) => `<tr tabindex="0" data-i="${i}"><td class="oc"><button type="button" class="open" tabindex="-1">افتح ←</button></td><td class="mute">${r.row_no}</td><td><b>${bkNameHtml(r)}</b>${tagChip(r.tag)}</td><td class="ltr">${esc(r.national_id)}</td><td class="ltr" title="${esc(r.booking_code)}">${esc(String(r.booking_code || '').split('/')[0])}</td><td class="ltr">${fmt(r.transferred_amount)}</td><td>${r.request_type ? `<span class="chip y">${esc(r.request_type)}</span>` : '<span class="mute">—</span>'}</td><td class="ltr">${OPK.filter(k => r[k]).map(k => `<span class="chip ok">${esc(r[k])}</span>`).join(' ') || '<span class="mute">—</span>'}</td><td>${esc(r.status)}</td></tr>`).join('')
     || '<tr><td colspan="9" style="padding:24px">مفيش حجوزات بالشروط دي.</td></tr>';
   $('#sPager').innerHTML = pages > 1 ? `<button type="button" class="sec" data-p="-1"${sPage ? '' : ' disabled'}>السابق</button><span class="mute">صفحة ${fmtInt(sPage + 1)} من ${fmtInt(pages)}</span><button type="button" class="sec" data-p="1"${sPage < pages - 1 ? '' : ' disabled'}>التالي</button>` : '';
 }
@@ -1578,7 +1588,7 @@ $('#sq').addEventListener('keydown', async e => {
   clearTimeout(sqT); await runSearch();
   if (sRows.length) openRecord(0);           // Enter = افتح أول حجز في النتايج
 });
-['#sType','#sOp','#sStatus'].forEach(id => $(id).addEventListener('change', () => runSearch()));
+['#sType','#sOp','#sStatus','#sTag'].forEach(id => $(id).addEventListener('change', () => runSearch()));
 $('#sPager').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b) return; sPage += +b.dataset.p; runSearch(true); });
 $('#sBody').addEventListener('click', e => { const tr = e.target.closest('tr[data-i]'); if (tr) openRecord(+tr.dataset.i); });
 $('#sBody').addEventListener('keydown', e => { if (e.key === 'Enter') { const tr = e.target.closest('tr[data-i]'); if (tr) openRecord(+tr.dataset.i); } });
@@ -1653,6 +1663,7 @@ function fieldHtml(c){
   return `<label class="${cls}"><span>${esc(label(c))}</span><input ${c.t === 'date' ? DATE_IN : 'type="text"'} id="${id}" data-k="${c.k}" value="${esc(inputVal(c, v))}"${c.t === 'num' ? ' inputmode="decimal" dir="ltr"' : c.t === 'date' || c.ltr ? ' dir="ltr"' : ''} autocomplete="off"></label>`;
 }
 function renderRecord(){
+  tagSync();
   for (const m in MULTI) shown[m] = Math.max(1, ...MULTI[m].lists.flatMap(l => l.map((k, i) => rec[k] ? i + 1 : 0)));
   $('#rTitle').textContent = rec.id ? (rec.citizen || (toNames(rec).length ? toNames(rec).join(' / ') + ' (المحول له)' : '—')) : 'حجز جديد';
   $('#rSub').textContent = rec.id ? `م ${rec.row_no} · كود الحجز ${String(rec.booking_code || '').split('/')[0]}${rec.added_at ? ' · اتضاف من الموقع' : ''}` : 'املا البيانات واضغط حفظ — اسم المواطن لازم';
@@ -1965,7 +1976,15 @@ async function leaveRecordOk(){
 }
 $('#rSave').addEventListener('click', save);
 $('#rUndo').addEventListener('click', () => renderRecord());
-document.addEventListener('keydown', e => { if (view === 'rec' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } });
+/* Ctrl+S: بيشتغل بالكيبورد العربي كمان (س) — في الحجز بيحفظ، وفي البريد بيحفظ الملاحظة */
+const isCtrlS = e => (e.ctrlKey || e.metaKey) && !e.altKey && (e.code === 'KeyS' || /^[sSس]$/.test(e.key));
+document.addEventListener('keydown', e => {
+  if (!isCtrlS(e)) return;
+  e.preventDefault();
+  if (!$('#dlg')?.hidden) return;
+  if (view === 'rec') { if (!$('#rSave').disabled) save(); else toast('مفيش تعديلات تتحفظ'); return; }
+  if (view === 'mail' && $('#mSave')) { $('#mSave').click(); return; }
+}, true);
 $('#rBack').addEventListener('click', async () => { if (kpBack && kpBack !== 'search' && await leaveRecordOk()) { const v = kpBack; kpBack = null; openView(v); return; } kpBack = null; if (await leaveRecordOk()) { openView('search'); renderResults(); $('#sq').focus(); $('#sq').select(); } });
 async function step(d){
   if (!(await leaveRecordOk())) return;
@@ -3160,10 +3179,104 @@ $('#rBkWa').addEventListener('click', () => {
   if (b.outgoing_no) add('رقم الصادر', b.outgoing_no + (b.outgoing_date ? ' بتاريخ ' + dateTxt(b.outgoing_date) : ''));
   window.open('https://wa.me/?text=' + encodeURIComponent(L.join('\n')), '_blank', 'noopener');
 });
+/* ===================== 🏷 حالة المتابعة للحجز ===================== */
+const TAGS = { wait: '⏳ مستني مستند', ready: '✅ جاهز للصادر', sent: '📨 اتبعت' };
+const tagChip = t => TAGS[t] ? `<span class="tagc ${t}">${TAGS[t]}</span>` : '';
+function tagSync(){ const s = $('#rTag'); if (!s) return; s.hidden = !rec?.id; s.value = rec?.tag || ''; s.className = rec?.tag || ''; }
+$('#rTag').addEventListener('change', async e => {
+  if (!rec?.id) return;
+  const v = e.target.value || null, old = rec.tag || null;
+  e.target.disabled = true;
+  const { data, error } = await sb.from('bk_bookings').update({ tag: v }).eq('id', rec.id).select('tag,updated_at,updated_by').single();
+  e.target.disabled = false;
+  if (error) { toast('الحالة ما اتحفظتش: ' + error.message); e.target.value = old || ''; return; }
+  const tg = data && 'tag' in data ? data.tag : v;
+  rec.tag = tg; if (data?.updated_at) { rec.updated_at = data.updated_at; rec.updated_by = data.updated_by; }
+  const r = sRows.find(x => x.id === rec.id); if (r) r.tag = tg;
+  e.target.className = tg || '';
+  toast(tg ? 'الحالة: ' + TAGS[tg] : 'اتشالت الحالة');
+});
+/* ===================== 🔔 الإشعارات: إيميل جديد من عميل + الإيميلات اللي خلصت إرسال ===================== */
+const NTF = { lastIn: null, since: null, t: null, ac: null };
+const ntfOn = () => lsGet('ntf') === '1';
+function ntfLabel(){ const b = $('#ntfTgl'); if (b) b.textContent = ntfOn() ? '🔕 اقفل الإشعارات' : '🔔 شغّل الإشعارات'; }
+function beep(){
+  try {
+    NTF.ac = NTF.ac || new (window.AudioContext || window.webkitAudioContext)();
+    const a = NTF.ac, t = a.currentTime;
+    [[880, 0], [1175, .16]].forEach(([f, d]) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.12, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .3);
+      o.connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + .32); });
+  } catch {}
+}
+function ntfShow(title, body, go){
+  beep(); toast(title + (body ? ' — ' + body : ''));
+  if ('Notification' in window && Notification.permission === 'granted' && (document.hidden || !document.hasFocus())) {
+    try { const n = new Notification(title, { body, tag: 'bw-' + title, lang: 'ar', dir: 'rtl' }); n.onclick = () => { window.focus(); go?.(); n.close(); }; } catch {}
+  }
+}
+const internalMail = e => /@mhud\.gov\.eg$/i.test(String(e || '')) || mAllBoxes.some(b => String(b.address || '').toLowerCase() === String(e || '').toLowerCase());
+async function ntfPoll(){
+  if (!me || !ntfOn()) return;
+  try {
+    const { data } = await sb.from('bk_messages').select('id,sender_name,sender_email,subject').eq('dir', 'in').order('id', { ascending: false }).limit(20);
+    const L = data || [], top = Math.max(0, ...L.map(m => +m.id || 0));
+    if (NTF.lastIn == null) NTF.lastIn = top;
+    else {
+      const nw = L.filter(m => m.id > NTF.lastIn && !internalMail(m.sender_email));
+      if (top > NTF.lastIn) NTF.lastIn = top;
+      if (nw.length === 1) ntfShow('📩 إيميل جديد من ' + (nw[0].sender_name || nw[0].sender_email || 'عميل'), nw[0].subject || '', () => { document.querySelector('[data-tab="mail"]')?.click(); setTimeout(() => openMsg(nw[0].id), 400); });
+      else if (nw.length > 1) ntfShow(`📩 وصل ${nw.length} إيميل جديد من العملاء`, nw.slice(0, 3).map(m => m.sender_name || m.sender_email).join('، '), () => document.querySelector('[data-tab="mail"]')?.click());
+    }
+    const { data: s } = await sb.rpc('bk_my_sends_since', { p_since: NTF.since });
+    if (s) {
+      if (NTF.since && s.done) ntfShow(s.done === 1 ? '✅ الإيميل اتبعت' : `✅ اتبعت ${s.done} إيميل`, s.done === 1 && s.to ? 'لـ ' + s.to : '');
+      if (NTF.since && s.error) ntfShow(`⚠️ ${s.error} إيميل ما اتبعتش`, 'افتح الإيميل وجرّب تاني');
+      NTF.since = s.now;
+    }
+  } catch {}
+}
+function ntfStart(){ clearInterval(NTF.t); NTF.lastIn = null; NTF.since = null; ntfLabel(); if (!ntfOn()) return; ntfPoll(); NTF.t = setInterval(ntfPoll, 45000); }
+$('#ntfTgl').addEventListener('click', async () => {
+  meMenu(false);
+  if (ntfOn()) { lsSet('ntf', '0'); clearInterval(NTF.t); ntfLabel(); toast('الإشعارات اتقفلت'); return; }
+  if ('Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch {} }
+  lsSet('ntf', '1'); beep(); ntfStart();
+  toast('Notification' in window && Notification.permission === 'denied' ? '🔔 اشتغلت بالصوت جوه البرنامج بس (المتصفح مانع إشعارات الشاشة)' : '🔔 الإشعارات اشتغلت');
+});
+/* ===================== 📈 إنجازي ===================== */
+$('#achBtn').addEventListener('click', async () => {
+  meMenu(false);
+  const { data, error } = await sb.rpc('bk_my_month', { p_days: 60 });
+  if (error || !Array.isArray(data)) { toast('ما فتحش: ' + (error?.message || '')); return; }
+  const D = data.map(x => ({ d: String(x.d).slice(0, 10), n: +x.n || 0 }));
+  const last30 = D.slice(-30), tot = last30.reduce((s, x) => s + x.n, 0), worked = last30.filter(x => x.n > 0).length;
+  const best = D.reduce((b, x) => x.n > (b?.n || 0) ? x : b, null);
+  const isFri = d => new Date(d + 'T12:00:00').getDay() === 5, isSat = d => new Date(d + 'T12:00:00').getDay() === 6;
+  /* الأيام ورا بعض اللي حققت فيها الهدف — الجمعة والسبت مش بيكسروا السلسلة */
+  let streak = 0, bestStreak = 0, cur = 0;
+  for (const x of D) { if (x.n >= GOAL_DAY) { cur++; bestStreak = Math.max(bestStreak, cur); } else if (!(isFri(x.d) || isSat(x.d))) cur = 0; }
+  for (let i = D.length - 1; i >= 0; i--) { const x = D[i]; if (x.n >= GOAL_DAY) streak++; else if (i === D.length - 1 || isFri(x.d) || isSat(x.d)) continue; else break; }
+  const W = 720, H = 210, pad = 24, bw = (W - pad * 2) / last30.length, mx = Math.max(GOAL_DAY + 2, ...last30.map(x => x.n));
+  const y = v => H - 28 - (v / mx) * (H - 50), gy = y(GOAL_DAY);
+  const bars = last30.map((x, i) => { const h = Math.max(x.n ? 3 : 2, H - 28 - y(x.n)), cx = pad + i * bw;
+    return `<rect class="achb${x.n >= GOAL_DAY ? ' g' : x.n ? '' : ' z'}" x="${(cx + bw * .15).toFixed(1)}" y="${(H - 28 - h).toFixed(1)}" width="${(bw * .7).toFixed(1)}" height="${h.toFixed(1)}" rx="3"><title>${x.d}: ${x.n}</title></rect>`
+      + (x.n ? `<text x="${(cx + bw / 2).toFixed(1)}" y="${(H - 32 - h).toFixed(1)}" text-anchor="middle">${x.n}</text>` : '')
+      + (i % 5 === 0 || i === last30.length - 1 ? `<text x="${(cx + bw / 2).toFixed(1)}" y="${H - 10}" text-anchor="middle">${x.d.slice(8, 10)}/${x.d.slice(5, 7)}</text>` : ''); }).join('');
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="شغلك يوم بيوم آخر 30 يوم" direction="ltr"><line x1="${pad}" x2="${W - pad}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="#e0a800" stroke-dasharray="5 4"/><text x="${W - pad}" y="${(gy - 4).toFixed(1)}" text-anchor="end">الهدف ${GOAL_DAY}</text>${bars}</svg>`;
+  const dtx = d => d ? `${new Date(d + 'T12:00:00').toLocaleDateString('ar-EG', { weekday: 'long' })} ${d.slice(8, 10)}/${d.slice(5, 7)}` : '—';
+  await ask('📈 إنجازي', `<div class="ach"><div class="ach-k">
+    <div><span>آخر 30 يوم</span><b>${tot}</b> <small>حجز</small></div>
+    <div><span>أيام اشتغلت فيها</span><b>${worked}</b></div>
+    <div><span>أحسن يوم</span><b>${best?.n || 0}</b><small style="display:block">${esc(dtx(best?.d))}</small></div>
+    <div><span>🔥 السلسلة دلوقتي</span><b>${streak}</b> <small>يوم حققت فيه الهدف</small></div>
+    <div><span>أطول سلسلة</span><b>${bestStreak}</b> <small>يوم</small></div></div>
+    ${svg}<p class="mute" style="margin:0;font-size:12px">العمود الأصفر = يوم حققت فيه الهدف (${GOAL_DAY} حجوزات). الجمعة والسبت مش بيقطعوا السلسلة.</p></div>`, [{ t: 'قفل', v: 'x' }]);
+});
 /* ===================== سجل الحجز ===================== */
 const HIST_LBL = Object.fromEntries([...COLS.map(c => [c.k, String(c.h || c.k).trim()]),
-  ['citizen', 'اسم الحاجز'], ['national_id', 'الرقم القومى'], ['email', 'الإيميل'], ['phone', 'الهاتف'], ['booking_code', 'كود الحجز'], ['status', 'الحالة'], ['note', 'ملاحظات'], ['notes', 'ملاحظات']]);
-const histVal = (k, v) => { if (v == null || v === '') return 'فاضي'; if (typeof v === 'number') return fmt(v); if (/date/.test(k) && /^\d{4}-\d{2}-\d{2}/.test(String(v))) return dateTxt(v); return String(v).length > 80 ? String(v).slice(0, 80) + '…' : String(v); };
+  ['citizen', 'اسم الحاجز'], ['national_id', 'الرقم القومى'], ['email', 'الإيميل'], ['phone', 'الهاتف'], ['booking_code', 'كود الحجز'], ['status', 'الحالة'], ['note', 'ملاحظات'], ['notes', 'ملاحظات'], ['tag', 'حالة المتابعة']]);
+const histVal = (k, v) => { if (v == null || v === '') return 'فاضي'; if (k === 'tag') return TAGS[v] || v; if (typeof v === 'number') return fmt(v); if (/date/.test(k) && /^\d{4}-\d{2}-\d{2}/.test(String(v))) return dateTxt(v); return String(v).length > 80 ? String(v).slice(0, 80) + '…' : String(v); };
 $('#rBkHist').addEventListener('click', async () => {
   if (!rec?.id) return;
   const { data, error } = await sb.rpc('bk_booking_history', { p_id: rec.id });
