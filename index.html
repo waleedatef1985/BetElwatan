@@ -1747,7 +1747,8 @@ const NEW_EDIT = COLS.filter(c => !c.calc);
 function changes(){
   const patch = {}, bad = [];
   for (const c of (g2Edit() ? NEW_EDIT : EDIT)) {
-    const { v, bad: b } = readField(c);
+    let { v, bad: b } = readField(c);
+    if (c.k === 'request_type' && !b && !String(v ?? '').trim()) b = 'لازم تختار نوع الطلب';   // نوع الطلب إجباري
     $('#f_' + c.k)?.closest('.f')?.classList.toggle('bad', !!b);
     if (b) { bad.push(label(c) + ': ' + b); continue; }
     const old = c.t === 'date' ? (rec[c.k] ? String(rec[c.k]).slice(0, 10) : null) : c.t === 'num' ? (rec[c.k] == null ? null : Number(rec[c.k])) : (rec[c.k] ?? null);
@@ -4196,7 +4197,16 @@ async function trLookup(){
   });
   sum = Math.round(sum * 100) / 100;
   const p10 = typeof p10Sum === 'function' ? Math.round(p10Sum() * 100) / 100 : 0;
-  const trv = Number(String($('#f_transferred_amount')?.value || '').replace(/,/g, '')) || 0, all = Math.round((sum + p10) * 100) / 100, diff = Math.round((trv - all) * 100) / 100;
+  const all0 = Math.round((sum + p10) * 100) / 100;
+  /* الإجمالي بيتكتب لوحده في «المبلغ المحول» فوق و«المبلغ المحول له» تحت — بس لما كل التحويلات تتلاقي في البنك */
+  if (found && found === want.length) {
+    const numOf = el => Number(String(el?.value || '').replace(/,/g, '')) || 0;
+    const oneTo = document.querySelector('.tob[data-m="to"][data-n="2"]')?.hidden !== false;
+    [$('#f_transferred_amount'), oneTo ? $('#f_to_amount') : null].forEach(el => {
+      if (el && !el.disabled && !el.readOnly && Math.abs(numOf(el) - all0) >= 0.01) { el.value = fmt(all0); el.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
+  }
+  const trv = Number(String($('#f_transferred_amount')?.value || '').replace(/,/g, '')) || 0, all = all0, diff = Math.round((trv - all) * 100) / 100;
   const cmp = trv ? ` &nbsp;|&nbsp; المبلغ المحول في الحجز: <b>${fmt(trv)}</b> &nbsp;|&nbsp; ${Math.abs(diff) < 0.01 ? '<b style="color:#1f7a3a">مطابق ✓</b>' : `الفرق: <b style="color:#b42318">${fmt(diff)}</b>`}` : '';
   if (tot) tot.innerHTML = `إجمالي التحويلات المختارة (من كشوف البنك بعد الخصم): <b>${fmt(sum)}</b>${p10 ? ` + المرحلة العاشرة <b>${fmt(p10)}</b> = <b>${fmt(all)}</b>` : ''}${cmp}<br><span class="mute">${found} من ${want.length} تحويل لقيتهم في البنك</span>`;
 }
@@ -4677,13 +4687,13 @@ async function loadP10(){
   box.hidden = false;
   box.innerHTML = `<b>حجوزات الحاجز في المرحلة العاشرة التكميلية</b>
     <div class="tblwrap"><table class="ftbl bkt"><thead><tr><th style="width:36px">✓</th><th>كود الحجز</th><th>الحالة</th><th>المبلغ المحول</th><th>الدفعة المقدمة</th><th>المبلغ</th><th>المشروع / القطعة</th><th>اتربط بـ</th></tr></thead><tbody>
-    ${data.map(a => `<tr class="on"><td><input type="checkbox" data-p10="${esc(p10Amount(a))}" checked aria-label="احسب حجز ${esc(a.code)} في الإجمالي"></td><td class="ltr"><b>${esc(a.code)}</b></td><td><span class="fmchip ${a.status === 'تم تخصيصها' ? 'fm-ok' : a.status === 'مرفوضة' ? 'fm-bad' : 'fm-miss'}">${esc(a.status || '')}</span></td><td class="ltr">${money(a.transferred)}</td><td class="ltr">${money(a.down)}</td><td class="ltr"><b>${money(p10Amount(a))}</b><br><span class="mute" style="font-size:12px">${a.status === 'تم تخصيصها' ? 'الفرق (المحول − الدفعة)' : 'المبلغ المحول'}</span></td><td>${esc([a.project, a.area, a.plot && 'قطعة ' + a.plot].filter(Boolean).join(' — '))}</td><td class="mute">${esc(by(a))}</td></tr>`).join('')}
+    ${data.map(a => `<tr><td><input type="checkbox" data-p10="${esc(p10Amount(a))}" aria-label="احسب حجز ${esc(a.code)} في الإجمالي"></td><td class="ltr"><b>${esc(a.code)}</b></td><td><span class="fmchip ${a.status === 'تم تخصيصها' ? 'fm-ok' : a.status === 'مرفوضة' ? 'fm-bad' : 'fm-miss'}">${esc(a.status || '')}</span></td><td class="ltr">${money(a.transferred)}</td><td class="ltr">${money(a.down)}</td><td class="ltr"><b>${money(p10Amount(a))}</b><br><span class="mute" style="font-size:12px">${a.status === 'تم تخصيصها' ? 'الفرق (المحول − الدفعة)' : 'المبلغ المحول'}</span></td><td>${esc([a.project, a.area, a.plot && 'قطعة ' + a.plot].filter(Boolean).join(' — '))}</td><td class="mute">${esc(by(a))}</td></tr>`).join('')}
     <tr><td colspan="5"><b>الإجمالي</b></td><td class="ltr"><b>${money(r2(total))}</b></td><td colspan="2"></td></tr></tbody></table></div>
     <span class="mute" style="font-size:13px">المعلّم عليه ✓ بيتجمع مع التحويلات المختارة تحت.</span>`;
   pickSync();
 }
 const p10Sum = () => [...document.querySelectorAll('#p10Box input[data-p10]:checked')].reduce((s, c) => s + (Number(c.dataset.p10) || 0), 0);
-$('#v-rec').addEventListener('change', e => { const c = e.target.closest('#p10Box input[data-p10]'); if (!c) return; c.closest('tr').classList.toggle('on', c.checked); pickSync(); });
+$('#v-rec').addEventListener('change', e => { const c = e.target.closest('#p10Box input[data-p10]'); if (!c) return; c.closest('tr').classList.toggle('on', c.checked); pickSync(); trSoon(); });
 /* ===================== «جهّز الرد»: استمارة القسط / الاستثمار الأجنبي + الإيميلات ===================== */
 const RP_P11 = 'bayt_waten11@mhud.gov.eg';
 const RP_TXT = {
@@ -4777,7 +4787,8 @@ function rpData(){
   d.lines2 = on.filter(l => l.sec === 'sec2'); d.lines3 = on.filter(l => l.sec === 'sec3'); d.count = on.length;
   d.amounts = !!$('#rpAmt')?.checked;
   /* مبالغ المرحلة العاشرة التكميلية: سطور في جدول الأرصدة مكتوب جنبها إنها من العاشرة، وبتدخل في المجموع تحت */
-  d.p10Lines = (rp.p10 || []).map((a, i) => ({ a, i, amount: p10Amount(a) })).filter(x => x.amount > 0 && $(`#rpP10_${x.i}`)?.checked !== false)
+  rp.p10on = rp.p10on || new Set(); (rp.p10 || []).forEach((a, i) => { const el = $('#rpP10_' + i); if (el) { if (el.checked) rp.p10on.add(i); else rp.p10on.delete(i); } });
+  d.p10Lines = (rp.p10 || []).map((a, i) => ({ a, i, amount: p10Amount(a) })).filter(x => x.amount > 0 && rp.p10on.has(x.i))
     .map(x => ({ amount: x.amount, code: x.a.code, name: 'مبلغ من المرحلة العاشرة التكميلية', account: '', date: '', op: '', p10: true, sec: 'sec2' }));
   d.lines2 = [...d.lines2, ...d.p10Lines];
   d.p10Extra = 0; d.p10Rej = [];
@@ -4802,7 +4813,7 @@ function rpRender(){
     <table class="ftbl bkt"><thead><tr><th>✓</th><th>القسم</th><th>المبلغ</th><th>كود الحجز</th><th>اسم المحول</th><th>رقم الحساب</th><th>التاريخ</th><th>رقم العملية</th></tr></thead><tbody>
     ${rp.lines.map((l, i) => `<tr><td><input type="checkbox" id="rpL${i}" checked></td><td><select data-rpsec="${i}"><option value="sec2"${l.sec === 'sec2' ? ' selected' : ''}>الأرصدة</option><option value="sec3"${l.sec === 'sec3' ? ' selected' : ''}>التنشيطيات</option></select></td><td class="ltr">${money(l.amount)}</td><td class="ltr">${esc(l.code)}</td><td>${esc(l.name)}</td><td class="ltr">${esc(l.account)}</td><td>${esc(dateTxt(l.date))}</td><td class="ltr">${esc(l.op)}</td></tr>`).join('') || '<tr><td colspan="8" class="mute">مفيش حوالات</td></tr>'}</tbody></table>
     ${rp.p10.some(a => p10Amount(a) > 0) ? `<div class="p10box" style="margin:6px 0"><b>المرحلة العاشرة التكميلية</b> <span class="mute">— بتتكتب في جدول الأرصدة «مبلغ من المرحلة العاشرة التكميلية» وبتتجمع مع الحوالات تحت</span>
-      ${rp.p10.map((a, i) => p10Amount(a) > 0 ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rpP10_${i}" checked> كود <span class="ltr">${esc(a.code)}</span> — ${esc(a.status || '')} — <b class="ltr">${money(p10Amount(a))}</b></label>` : '').join('')}</div>` : ''}
+      ${rp.p10.map((a, i) => p10Amount(a) > 0 ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rpP10_${i}"${rp.p10on?.has(i) ? ' checked' : ''}> كود <span class="ltr">${esc(a.code)}</span> — ${esc(a.status || '')} — <b class="ltr">${money(p10Amount(a))}</b></label>` : '').join('')}</div>` : ''}
     <div class="row"><button type="button" class="sec" id="rpDl">⬇ تنزيل الاستمارة</button><label class="mute"><input type="checkbox" id="rpAmt"> اكتب المبالغ الحقيقية في الجداول (من غيرها المبالغ صفر والمجموع بيتكتب في جملة «تم تحويل المبالغ بمجموع»)</label></div>
     <div class="rpmail"><b>إيميل للعميل</b> <span class="mute">${m.id ? `(رد على رسالته من ${esc(mLabel(mBoxes.find(b => b.id === m.mailbox_id) || {}))})` : `(إيميل جديد من ${esc(mLabel(mBoxes.find(b => b.id === m.mailbox_id) || {}))} — العميل ما بعتش قبل كده)`}</span>
       <label class="f"><span>إلى</span><input type="text" id="rpTo1" dir="ltr" value="${esc(m.sender_email || '')}"></label>
