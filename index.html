@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 الرد من نفس الصندوق</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 ابعت بأرقام م</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -275,7 +275,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 الرد من نفس الصندوق</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 ابعت بأرقام م</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -1893,7 +1893,7 @@ async function fiOutFile(b, no, dt){
   const blob = await buildFiDocx(bm ? 'bm' : 'fi', d);
   return { name: `${bm ? 'خطاب بيتك فى مصر' : 'خطاب الاستثمار الأجنبى'} ${b.citizen || ''} صادر ${no}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_'), b64: await b64Of(blob) };
 }
-const INST_T = ['قسط', 'قسط للنفس', 'قسط للغير'];
+const INST_T = ['قسط', 'قسط للنفس', 'قسط للغير', 'تحويل قسط'];
 /* خطاب الأقساط: القيم بتتاخد من الحجز (والمحول لهم)، وبتتحفظ مع أول إرسال عشان نفس الخطاب يتبعت تاني بعد رقم الصادر */
 function instVals(b, mail, toCode){   // mail = إيميل الحاجز اللي الطلب جه منه
   const mon = v => v == null || v === '' ? '' : fmt(v);
@@ -2001,7 +2001,7 @@ addEventListener('beforeunload', e => { if (view === 'rec' && rec && Object.keys
 /* ---------- المتابعة ---------- */
 /* ---------- رفع ملف رقم الصادر: كل حجز ياخد رقمه وتاريخه ---------- */
 /* بعد رفع ملف رقم الصادر: يبعت لكل عميل «تم إصدار الخطاب برقم ( … ) بتاريخ ( … )» رد على آخر إيميل منه */
-const LETTER_T = ['الاستثمار الأجنبى', 'بيتك فى مصر', 'قسط', 'قسط للنفس', 'قسط للغير'];
+const LETTER_T = ['الاستثمار الأجنبى', 'بيتك فى مصر', 'قسط', 'قسط للنفس', 'قسط للغير', 'تحويل قسط'];
 async function outNotifyMany(list){
   if (!list.length) return;
   const ids = list.map(x => x.id), em = new Map();
@@ -2580,16 +2580,25 @@ async function pickForReport(rows, ttl, bt){
 /* 📨 ابعت رقم الصادر: تكتب الرقم → يجيب حجوزاته → تختار → نفس شاشة الإرسال بتاعة رفع الملف */
 $('#tOutSend').addEventListener('click', async () => {
   let last = ''; try { last = localStorage.getItem('tOutNo') || ''; } catch {}
-  const r = await ask('📨 ابعت رقم الصادر', `<label class="f" style="display:block"><span>رقم الصادر</span><input type="text" id="toNo" dir="ltr" value="${esc(last)}" style="width:100%"></label><p class="mute" style="margin:6px 0 0">هيجيب كل الحجوزات اللي عليها الرقم ده، وتختار منهم اللي تبعتلهم.</p>`, [{ t: 'هات الحجوزات', v: 'go' }, { t: 'رجوع', v: 'no', cls: 'sec' }]);
+  const r = await ask('📨 ابعت رقم الصادر', `<label class="f" style="display:block"><span>رقم الصادر</span><input type="text" id="toNo" dir="ltr" value="${esc(last)}" style="width:100%"></label><p class="mute" style="margin:6px 0 0">هيجيب كل الحجوزات اللي عليها الرقم ده، وتختار منهم اللي تبعتلهم.</p><label class="f" style="display:block;margin-top:8px"><span>أو أرقام «م» لحجوزات بعينها (كل حجز برقم الصادر بتاعه)</span><textarea id="toRows" rows="2" dir="ltr" style="width:100%;font:inherit" placeholder="441, 706, 1368 …"></textarea></label>`, [{ t: 'هات الحجوزات', v: 'go' }, { t: 'رجوع', v: 'no', cls: 'sec' }]);
   if (r !== 'go') return;
-  const no = ($('#toNo')?.value || '').trim(); if (!no) { toast('اكتب رقم الصادر'); return; }
-  try { localStorage.setItem('tOutNo', no); } catch {}
+  const no = ($('#toNo')?.value || '').trim(), rowsL = [...new Set((($('#toRows')?.value || '').match(/\d+/g) || []).map(Number))];
+  if (!no && !rowsL.length) { toast('اكتب رقم الصادر أو أرقام م'); return; }
+  if (no && !rowsL.length) { try { localStorage.setItem('tOutNo', no); } catch {} }
   const btn = $('#tOutSend'), l0 = btn.textContent; btn.disabled = true; btn.textContent = 'بيجيب…';
   try {
-    const { data, error } = await sb.from('bk_bookings').select('id,row_no,citizen,national_id,booking_code,request_type,outgoing_no,outgoing_date,updated_by,' + TOK.to_citizen.join(',')).eq('outgoing_no', no).order('row_no').limit(2000);
-    if (error) throw error;
-    if (!data?.length) { toast(`مفيش حجوزات عليها رقم صادر ${no}`); return; }
-    const sel = await pickForReport(data, `حجوزات رقم الصادر ${no} (${fmtInt(data.length)})`, 'كمّل للإرسال');
+    const F = 'id,row_no,citizen,national_id,booking_code,request_type,outgoing_no,outgoing_date,updated_by,' + TOK.to_citizen.join(',');
+    let data = [];
+    if (rowsL.length) {
+      for (let i = 0; i < rowsL.length; i += 200) { const r = await sb.from('bk_bookings').select(F).in('row_no', rowsL.slice(i, i + 200)).not('outgoing_no', 'is', null).order('row_no'); if (r.error) throw r.error; data = data.concat(r.data || []); }
+      if (no) data = data.filter(b => String(b.outgoing_no) === no);
+      const miss = rowsL.length - new Set(data.map(b => b.row_no)).size;
+      if (miss > 0) toast(`${fmtInt(miss)} من أرقام م مش لاقيلهم حجز عليه رقم صادر`);
+    } else {
+      const r = await sb.from('bk_bookings').select(F).eq('outgoing_no', no).order('row_no').limit(2000); if (r.error) throw r.error; data = r.data || [];
+    }
+    if (!data.length) { toast(rowsL.length ? 'مفيش حجوزات عليها رقم صادر بالأرقام دي' : `مفيش حجوزات عليها رقم صادر ${no}`); return; }
+    const sel = await pickForReport(data, rowsL.length ? `حجوزات بأرقام م (${fmtInt(data.length)})` : `حجوزات رقم الصادر ${no} (${fmtInt(data.length)})`, 'كمّل للإرسال');
     if (!sel) return;
     await outNotifyMany(sel.map(b => ({ id: b.id, row_no: b.row_no, citizen: b.citizen, no: String(b.outgoing_no), date: b.outgoing_date })));
   } catch (e) { toast('خطأ: ' + (e.message || e)); }
