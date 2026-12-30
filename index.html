@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 29-12 رسايل المالك</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 قسط + البيانات</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -268,7 +268,7 @@ html.dark .mfold button[aria-selected=true]{background:var(--acc2);color:#fff}
 </style>
 <div class="band"><div class="wrap">
   <img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية">
-  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 29-12 رسايل المالك</span></p><h1>BET WATAN</h1></div>
+  <div class="ttl"><p class="pname">مشروع بيت الوطن <span style="font-size:11px;opacity:.6">نسخة 30-12 قسط + البيانات</span></p><h1>BET WATAN</h1></div>
   <img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة">
 </div></div>
 <header class="top"><div class="wrap">
@@ -364,6 +364,7 @@ body.inrec .band{display:none}
       <button type="button" class="sec" id="rBkReply" title="يفتح «جهّز الرد» على آخر إيميل بعته الحاجز، ومنه تبعت الإيميلات">✉ جهّز الرد</button>
       <button type="button" class="sec" id="rBkHist" title="مين عدّل إيه في الحجز ده وإمتى">🕓 السجل</button>
       <button type="button" class="sec" id="rBkWa" title="يفتح واتساب برسالة فيها ملخص الحجز، وانت تختار تبعتها لمين">📤 واتساب</button>
+      <button type="button" class="sec" id="rBkStm" title="بيان الحاجز من تقرير تسجيل المرحلة 11 وبيان المحول له من تقارير الحجوزات المؤكدة">📑 بيان الحاجز والمحول له</button>
       <button type="button" class="sec" id="rBkPdf" title="الطلب اللي الحاجز بعته + صفحة التحويلات بتاعته من كشوف البنك، في ملف PDF واحد">🖨 PDF الطلب والتحويلات</button>
       <button type="button" class="sec rdel" id="rDel" hidden>🗑 مسح الحجز</button>
       <button type="button" class="sec" id="rPrev">السابق</button><button type="button" class="sec" id="rNext">التالي</button>
@@ -864,7 +865,7 @@ const norm = t => String(t ?? '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, '�
   .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u064B-\u0652]/g, '').replace(/ـ/g, '').toLowerCase();
 
 const opk = t => norm(t).replace(/\s/g, '').toUpperCase();
-const TYPES = ['قسط للنفس', 'قسط للغير', 'استرداد كامل', 'استرداد فرق الدفعة', 'بيتك فى مصر', 'الاستثمار الأجنبى', 'اخرى'];
+const TYPES = ['قسط', 'استرداد كامل', 'استرداد فرق الدفعة', 'بيتك فى مصر', 'الاستثمار الأجنبى', 'اخرى'];
 /* الأعمدة بنفس ترتيب الملف (B → AC). h = اسم العمود في الملف بالظبط */
 /* بيانات المحول له: لحد 10 مواطنين محول لهم، كل واحد = 9 خانات */
 const TO_DEF = [
@@ -1881,7 +1882,7 @@ async function fiOutFile(b, no, dt){
   const blob = await buildFiDocx(bm ? 'bm' : 'fi', d);
   return { name: `${bm ? 'خطاب بيتك فى مصر' : 'خطاب الاستثمار الأجنبى'} ${b.citizen || ''} صادر ${no}.docx`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_'), b64: await b64Of(blob) };
 }
-const INST_T = ['قسط للنفس', 'قسط للغير'];
+const INST_T = ['قسط', 'قسط للنفس', 'قسط للغير'];
 /* خطاب الأقساط: القيم بتتاخد من الحجز (والمحول لهم)، وبتتحفظ مع أول إرسال عشان نفس الخطاب يتبعت تاني بعد رقم الصادر */
 function instVals(b, mail, toCode){   // mail = إيميل الحاجز اللي الطلب جه منه
   const mon = v => v == null || v === '' ? '' : fmt(v);
@@ -1981,7 +1982,7 @@ addEventListener('beforeunload', e => { if (view === 'rec' && rec && Object.keys
 /* ---------- المتابعة ---------- */
 /* ---------- رفع ملف رقم الصادر: كل حجز ياخد رقمه وتاريخه ---------- */
 /* بعد رفع ملف رقم الصادر: يبعت لكل عميل «تم إصدار الخطاب برقم ( … ) بتاريخ ( … )» رد على آخر إيميل منه */
-const LETTER_T = ['الاستثمار الأجنبى', 'بيتك فى مصر', 'قسط للنفس', 'قسط للغير'];
+const LETTER_T = ['الاستثمار الأجنبى', 'بيتك فى مصر', 'قسط', 'قسط للنفس', 'قسط للغير'];
 async function outNotifyMany(list){
   if (!list.length) return;
   const ids = list.map(x => x.id), em = new Map();
@@ -2172,7 +2173,7 @@ function download(blob, name){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
-const TYPE_COLORS = { 'قسط للنفس': '1F5F5B', 'قسط للغير': '2A9D8F', 'استرداد كامل': 'E0491B', 'استرداد فرق الدفعة': 'F4A261', 'بيتك فى مصر': '0F9ED5', 'الاستثمار الأجنبى': '6A4C93', 'اخرى': '8D99AE', '': 'C9C6BF' };
+const TYPE_COLORS = { 'قسط': '1F5F5B', 'قسط للنفس': '1F5F5B', 'قسط للغير': '2A9D8F', 'استرداد كامل': 'E0491B', 'استرداد فرق الدفعة': 'F4A261', 'بيتك فى مصر': '0F9ED5', 'الاستثمار الأجنبى': '6A4C93', 'اخرى': '8D99AE', '': 'C9C6BF' };
 const tColor = k => '#' + (TYPE_COLORS[k] || 'B5838D');
 const tName = k => k || 'لسه ما اتحددش';
 const sumBy = (rows, k) => rows.reduce((s, r) => s + (r[k] == null ? 0 : Number(r[k])), 0);
@@ -3127,6 +3128,16 @@ $('#kpQ').addEventListener('keydown', e => {
 });
 $('#kpL').addEventListener('click', e => { const it = e.target.closest('.kpi'); if (it) kpGo(+it.dataset.i); });
 $('#kp').addEventListener('click', e => { if (e.target.id === 'kp') kpClose(); });
+$('#rBkStm').addEventListener('click', async () => {
+  if (!rec?.id) return; const btn = $('#rBkStm'), t0 = btn.textContent; btn.disabled = true;
+  try {
+    const { PDFDocument } = await loadPdfLib(); const out = await PDFDocument.create(), st = await stmPages(rec, s => btn.textContent = s);
+    for (const png of st.pages) { const im = await out.embedJpg(png), LW = 841.89, LH = 595.28, mg = 24, s = Math.min((LW - 2 * mg) / im.width, (LH - 2 * mg) / im.height); const pg = out.addPage([LW, LH]); pg.drawImage(im, { x: (LW - im.width * s) / 2, y: LH - mg - im.height * s, width: im.width * s, height: im.height * s }); }
+    download(new Blob([await out.save()], { type: 'application/pdf' }), `بيان الحاجز والمحول له ${rec.citizen || ''} ${String(rec.booking_code || '').split('/')[0]}.pdf`.replace(/\s+/g, ' ').replace(/[\\/:*?"<>|]/g, '_'));
+    if (!st.found) toast('المحول له مش موجود في تقارير الحجوزات المؤكدة — البيان طلع للحاجز بس');
+  } catch (e) { toast('البيان ما طلعش: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = t0; }
+});
 /* ===================== مشاركة ملخص الحجز على واتساب ===================== */
 $('#rBkWa').addEventListener('click', () => {
   if (!rec) return;
@@ -4637,6 +4648,48 @@ async function formFiles(bookingId, say){
   }
   return { form: f, files: [] };
 }
+/* ===== بيان الحاجز (تقرير تسجيل المرحلة 11) + بيان المحول له (تقارير الحجوزات المؤكدة) — بنفس شكل الورق بالظبط ===== */
+const STM_HEAD = ['المواطن', 'الرقم القومى', 'البريد الالكترونى', 'الهاتف', 'كود الحجز', 'المشروع', 'المنطقة', 'القطعة', 'المساحة', 'السعر الإجمالى', 'الدفعة المقدمة', 'المبلغ المحول', 'الحالة', 'تاريخ التأكيد أو الرفض'];
+const STM_W = [7.5, 8, 11, 7.5, 7, 10, 6, 4.5, 5, 6.5, 6.5, 6.5, 6, 8];
+const m2 = v => v == null || v === '' || isNaN(Number(v)) ? (v ?? '') : Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const m0 = v => v == null || v === '' || isNaN(Number(v)) ? (v ?? '') : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const stmDT = v => { if (!v) return ''; const d = new Date(v); if (isNaN(d)) return String(v); const hh = d.getHours(), h12 = hh % 12 || 12; return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} ${h12}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} ${hh < 12 ? 'AM' : 'PM'}`; };
+function stmHtml(title, rows, box){
+  const th = STM_HEAD.map((x, i) => `<th style="width:${STM_W[i]}%">${esc(x)}</th>`).join('');
+  return `<div class="stm"><div class="stmT">${esc(title)}</div><div class="stmS">طبقا للموقع الإلكترونى للمشروع</div>
+    <table><thead><tr>${th}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((v, i) => `<td${i >= 9 && i <= 11 ? ' class="n"' : ''}>${esc(v ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    ${box ? `<div class="stmBox"><div class="l">${esc(box[0])}</div><div class="v">${esc(box[1])}</div></div>` : ''}</div>`;
+}
+const STM_CSS = 'div.stm{direction:rtl;background:#fff;color:#000;font-family:Arial,Tahoma,sans-serif;width:1400px;box-sizing:border-box;padding:28px 30px 60px;border:2px dashed #555}div.stm .stmT{text-align:center;font-size:24px;font-weight:700;margin:4px 0 6px}div.stm .stmS{text-align:center;font-size:20px;font-weight:700;margin:0 0 22px}div.stm table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}div.stm th{background:#a6a6a6;color:#262626;font-weight:700;border:1.5px solid #000;padding:14px 4px;height:70px;vertical-align:top;text-align:center}div.stm td{border:1.5px solid #000;padding:10px 4px;text-align:center;vertical-align:middle;font-weight:700;overflow-wrap:anywhere;word-break:break-word}div.stm td.n{direction:ltr}div.stm .stmBox{display:flex;justify-content:center;margin:46px auto 0;width:620px;border:2px solid #000}div.stm .stmBox div{flex:1;padding:18px 10px;text-align:center;font-size:20px;font-weight:700}div.stm .stmBox .l{border-left:2px solid #000}';
+async function stmPng(inner){
+  const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-20000px;top:0';
+  host.innerHTML = `<style>${STM_CSS}</style><div style="margin:0;padding:4px;width:max-content;background:#fff">${inner}</div>`; document.body.appendChild(host);
+  const el = host.querySelector('.stm'), bx = el.getBoundingClientRect(), W = Math.ceil(bx.width) + 10, H = Math.max(Math.ceil(bx.height * 1.15) + 60, 300);   // هامش زيادة: الخط جوه الصورة ممكن يطلع أطول شوية
+  host.style.cssText = ''; const xhtml = new XMLSerializer().serializeToString(host); host.remove();
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="100%" height="100%">${xhtml}</foreignObject></svg>`);
+  await new Promise((r, j) => { img.onload = r; img.onerror = () => j(new Error('ماقدرتش أرسم البيان')); });
+  const S = 2, c = document.createElement('canvas'); c.width = W * S; c.height = H * S; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, W * S, H * S);
+  return await new Promise(r => c.toBlob(async bl => r(new Uint8Array(await bl.arrayBuffer())), 'image/jpeg', 0.9));
+}
+/* بيرجّع صفحات البيان (صورة لكل صفحة) للحاجز والمحول لهم */
+async function stmPages(b, say){
+  const pages = [];
+  say?.('بيجهّز بيان الحاجز…');
+  pages.push(await stmPng(stmHtml('بيان بالمبالغ المسجلة خلال المرحلة الحادية عشر - مشروع بيت الوطن',
+    [[b.citizen, b.national_id, b.email, b.phone, String(b.booking_code || '').split('/')[0], b.project, b.area_status, b.plot_no, b.area, m0(b.total_price), m2(b.down_payment), m2(b.transferred_amount), b.status, '']],
+    ['قيمة المبلغ الزائد المطلوب تحويله', m2(b.extra_amount ?? (b.transferred_amount != null && b.down_payment != null ? Number(b.transferred_amount) - Number(b.down_payment) : null))])));
+  const codes = [], mails = [];
+  for (let n = 1; n <= 10; n++) { const s = n === 1 ? '' : '_' + n; const c = String(b['to_booking_code' + s] || '').trim(), e = String(b['to_email' + s] || '').trim(); if (c && !codes.includes(c)) codes.push(c); if (e && !mails.includes(e)) mails.push(e); }
+  say?.('بيدوّر في تقارير الحجوزات المؤكدة…');
+  const qs = []; if (codes.length) qs.push(sb.from('bk_alloc').select('*').in('code', codes)); if (!codes.length && mails.length) qs.push(sb.from('bk_alloc').select('*').in('email', mails));
+  const seen = new Set(), al = (await Promise.all(qs)).flatMap(r => r.data || []).filter(a => a.kind !== 'p10' && !seen.has(a.kind + a.code) && seen.add(a.kind + a.code));
+  for (const kind of ['land', 'unit']) {
+    const xs = al.filter(a => a.kind === kind); if (!xs.length) continue;
+    pages.push(await stmPng(stmHtml(kind === 'unit' ? 'بيانات الوحدة المحول لها المبلغ المخصصة بمشروع بيت الوطن ( مراحل سابقة )' : 'بيانات القطعة المحول لها المبلغ المخصصة بمشروع بيت الوطن ( مراحل سابقة )',
+      xs.map(a => [a.citizen, a.nid, a.email, a.phone, a.code, a.project, a.area, [a.plot, a.building ? 'عمارة ' + a.building : '', a.floor ? 'دور ' + a.floor : ''].filter(Boolean).join(' - '), a.size, m0(a.price), m2(a.down), m2(a.transferred), a.status, stmDT(a.confirmed_at)]))));
+  }
+  return { pages, codes, found: al.length };
+}
 async function rpDocsPdf(say){
   const b = rp.bk, m = rp.m; if (!b) return null;
   const { PDFDocument } = await loadPdfLib();
@@ -4649,19 +4702,10 @@ async function rpDocsPdf(say){
   say?.('بيجهّز إيميل العميل…');
   const { data: mm } = m.id ? await sb.from('bk_messages').select('id,subject,received_at,sender_email,body_text').eq('id', m.id).maybeSingle() : { data: null };
   if (mm) await addHtml(aMsgHtml(mm), 'إيميل العميل');
-  /* 2) بيانات الحاجز من تقرير تسجيل المرحلة 11 */
-  const g2 = COLS.filter(c => c.g === 2).map(c => [label(c), c.t === 'date' ? dateTxt(b[c.k]) : c.t === 'num' && b[c.k] != null ? fmt(b[c.k]) : b[c.k]]);
-  let html = kvHtml(REP_REG + ' — بيانات الحاجز', g2);
-  /* 3) المحول لهم من تقارير الحجوزات المؤكدة */
-  const codes = [], mails = [];
-  for (let n = 1; n <= 10; n++) { const s = n === 1 ? '' : '_' + n; const c = String(b['to_booking_code' + s] || '').trim(), e = String(b['to_email' + s] || '').trim(); if (c && !codes.includes(c)) codes.push(c); if (e && !mails.includes(e)) mails.push(e); }
-  say?.('بيدوّر في تقارير الحجوزات المؤكدة…');
-  const qs = []; if (codes.length) qs.push(sb.from('bk_alloc').select('*').in('code', codes)); if (!codes.length && mails.length) qs.push(sb.from('bk_alloc').select('*').in('email', mails));
-  const seen = new Set(), al = (await Promise.all(qs)).flatMap(r => r.data || []).filter(a => a.kind !== 'p10' && !seen.has(a.kind + a.code) && seen.add(a.kind + a.code));
-  const AL = [['كود الحجز', 'code'], ['اسم الحاجز', 'citizen'], ['الرقم القومي', 'nid'], ['البريد الإلكتروني', 'email'], ['التليفون', 'phone'], ['المشروع', 'project'], ['المنطقة', 'area'], ['رقم القطعة / الوحدة', 'plot'], ['العمارة', 'building'], ['الدور', 'floor'], ['النموذج', 'model'], ['المساحة', 'size'], ['السعر', 'price'], ['المحوّل', 'transferred'], ['الدفعة المقدمة', 'down'], ['الحالة', 'status'], ['تاريخ الحجز', 'booked_at'], ['تاريخ التأكيد', 'confirmed_at']];
-  if (al.length) for (const a of al) html += kvHtml((a.kind === 'unit' ? REP_UNIT : REP_LAND) + ' — بيانات المحول له', AL.map(([l, k]) => [l, /_at$/.test(k) ? dateTxt(a[k]) : ['price', 'transferred', 'down'].includes(k) && a[k] != null ? fmt(a[k]) : a[k]]));
-  else html += `<p style="margin:14px 0;color:#b42318">${codes.length ? 'كود المحول له (' + esc(codes.join('، ')) + ')' : 'المحول له'} مش موجود في تقارير الحجوزات المؤكدة (أراضي حتى 2026/07/07 — وحدات سكنية حتى 2025/12/31).</p>`;
-  await addHtml(html, 'بيانات الحاجز والمحول له');
+  /* 2) بيان الحاجز + 3) بيان المحول له — بنفس شكل الورق (صفحات بالعرض) */
+  { const st = await stmPages(b, say);
+    for (const png of st.pages) { const im = await out.embedJpg(png), LW = 841.89, LH = 595.28, s = Math.min((LW - 2 * mg) / im.width, (LH - 2 * mg) / im.height); const pg = out.addPage([LW, LH]); pg.drawImage(im, { x: (LW - im.width * s) / 2, y: LH - mg - im.height * s, width: im.width * s, height: im.height * s }); }
+    if (!st.found) await addHtml(`<p style="margin:14px 0;color:#b42318">${st.codes.length ? 'كود المحول له (' + esc(st.codes.join('، ')) + ')' : 'المحول له'} مش موجود في تقارير الحجوزات المؤكدة (أراضي حتى 2026/07/07 — وحدات حتى 2025/12/31).</p>`, 'بيانات المحول له'); }
   /* 4) استمارة المرحلة 11 */
   const ff = await formFiles(b.id, say); let fn = 0;
   for (const f of ff.files) {
