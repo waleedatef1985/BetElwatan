@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 31-12 من غير كتابة تلقائية للمبلغ</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 31-12 بيانات الحاجز: الفاضي يتملي</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -945,6 +945,8 @@ const EDIT = COLS.filter(c => c.g !== 2 && !c.calc);
 const ALL_FIELDS = 'id,row_no,' + COLS.map(c => c.k).join(',') + ',updated_at,updated_by,added_at,added_by,tag';
 /* بيانات الحاجز بتتكتب في الحجز الجديد، وتفضل تتعدّل في الحجوزات اللي اتضافت من الموقع */
 const g2Edit = () => !rec.id || !!rec.added_at;
+/* بيانات الحاجز: الأدمن والمالك يعدّلوا أي خانة، وأي حد تاني يملا الخانات الفاضية بس */
+const g2FieldEdit = c => g2Edit() || isAdmin() || rec[c.k] == null || String(rec[c.k]).trim() === '';
 const LIST_FIELDS = 'id,row_no,citizen,national_id,booking_code,transferred_amount,request_type,' + Array.from({ length: 10 }, (_, i) => i ? `operation_number_${i + 1}` : 'operation_number').join(',') + ',status,' + Array.from({ length: 10 }, (_, i) => 'to_citizen' + (i ? '_' + (i + 1) : '')).join(',') + ',tag';
 /* اسم يظهر للحجز: اسم الحاجز، ولو فاضي اسم المحول له وجنبه «(المحول له)» */
 const toNames = r => Array.from({ length: 10 }, (_, i) => r?.['to_citizen' + (i ? '_' + (i + 1) : '')]).filter(Boolean);
@@ -1647,7 +1649,7 @@ const inputVal = (c, v) => v == null ? '' : c.t === 'date' ? isoToDmy(v) : c.t =
 document.addEventListener('focusout', e => { const el = e.target; if (!el?.id?.startsWith?.('f_') || el.inputMode !== 'decimal' || el.dataset.k === 'area') return; let raw = String(el.value || '').replace(/[,\s]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); if (/^\d{1,3}(\.\d{3})+$/.test(raw)) raw = raw.replace(/\./g, ''); if (raw === '' || isNaN(Number(raw))) return; const v = Number(raw).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 4 }); if (v !== el.value) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } });
 function fieldHtml(c){
   const v = rec[c.k], id = 'f_' + c.k, cls = 'f' + (c.wide ? ' wide' : '');
-  if (c.g === 2 && !g2Edit()) {
+  if (c.g === 2 && !g2FieldEdit(c)) {
     const show = c.t === 'num' ? fmt(v) : (v ?? '');
     return `<div class="${cls}"><span>${esc(label(c))}</span><div class="ro${c.ltr ? ' ltr' : ''}">${esc(show) || '<span class="mute">—</span>'}</div></div>`;
   }
@@ -1668,7 +1670,7 @@ function renderRecord(){
   $('#rTitle').textContent = rec.id ? (rec.citizen || (toNames(rec).length ? toNames(rec).join(' / ') + ' (المحول له)' : '—')) : 'حجز جديد';
   $('#rSub').textContent = rec.id ? `م ${rec.row_no} · كود الحجز ${String(rec.booking_code || '').split('/')[0]}${rec.added_at ? ' · اتضاف من الموقع' : ''}` : 'املا البيانات واضغط حفظ — اسم المواطن لازم';
   $('#rDel').hidden = !rec.id || !isAdmin();
-  $('#g2note').textContent = !rec.id ? '' : rec.added_at ? '(تقدر تعدّلها — الحجز ده اتضاف من الموقع)' : '(للعرض بس)';
+  $('#g2note').textContent = !rec.id ? '' : rec.added_at ? '(تقدر تعدّلها — الحجز ده اتضاف من الموقع)' : isAdmin() ? '(الأدمن والمالك بس يقدروا يعدّلوها)' : '(الخانات المليانة للعرض بس — الفاضية تقدر تملاها)';
   /* التحويلات: كل تحويل في مربع لوحده مترقم (اسم المحول + رقم العملية + تاريخ التحويل) */
   const trK = new Set([...TNK, ...OPK, ...TDK]), colOf = k => COLS.find(c => c.k === k);
   const plain = (k, hh) => fieldHtml({ ...colOf(k), multi: undefined, lead: false, h: hh });
@@ -1746,7 +1748,8 @@ function readField(c){
 const NEW_EDIT = COLS.filter(c => !c.calc);
 function changes(){
   const patch = {}, bad = [];
-  for (const c of (g2Edit() ? NEW_EDIT : EDIT)) {
+  for (const c of NEW_EDIT) {
+    if (c.g === 2 && !g2FieldEdit(c)) continue;
     let { v, bad: b } = readField(c);
     if (c.k === 'request_type' && !b && !String(v ?? '').trim()) b = 'لازم تختار نوع الطلب';   // نوع الطلب إجباري
     $('#f_' + c.k)?.closest('.f')?.classList.toggle('bad', !!b);
