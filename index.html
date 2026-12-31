@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 31-12 بيانات الحاجز ثابتة</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 31-12 ضيف حجوزات جديدة</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -709,6 +709,11 @@ body.inrec .band{display:none}
 <div class="panel" id="v-import" hidden>
   <div class="head"><div><p class="mute" style="margin:0">الأدمن بس — الملف الاساسى بأعمدته التلاتة (الخطاب والتحويل، الحاجز، المحول له)</p><h2>استيراد الملف</h2></div></div>
   <div class="okbox" id="iCurrent" hidden></div>
+  <div class="card" style="margin-bottom:12px;display:grid;gap:8px">
+    <label class="row" style="font-size:15px;gap:8px"><input type="radio" name="iMode" value="add" checked> <b>➕ ضيف حجوزات جديدة</b> <span class="mute">— الحجوزات الموجودة تفضل زي ما هي، وأي كود حجز موجود بيتعدّى (بيانات الحاجز بس)</span></label>
+    <label class="row" style="font-size:15px;gap:8px"><input type="radio" name="iMode" value="replace"> <b>♻ استبدل كل الحجوزات</b> <span class="mute" style="color:#b42318">— بيمسح كل الموجود بتعديلاته</span></label>
+    <label class="row" style="font-size:15px;gap:8px" id="iLimRow">جرّب على أول <input type="number" id="iLim" min="1" style="max-width:110px" placeholder="الكل"> حجز بس <span class="mute">(فاضي = الكل)</span></label>
+  </div>
   <label class="drop" id="iDrop">
     <strong style="font-size:18px">اختار ملف Excel أو اسحبه هنا</strong><br>
     <span class="mute">نفس شكل الملف: صف للأجزاء التلاتة، وتحته أسماء الأعمدة</span><br><br>
@@ -2817,7 +2822,7 @@ async function showCurrent(){
   const c = await sb.from('bk_bookings').select('id', { count: 'exact', head: true });
   existing = c.count || 0;
   $('#iCurrent').hidden = !existing;
-  $('#iCurrent').textContent = existing ? `المنظومة فيها دلوقتي ${fmtInt(existing)} حجز. استيراد ملف جديد هيمسحهم كلهم بأي تعديلات اتعملت فيهم.` : '';
+  $('#iCurrent').textContent = existing ? `المنظومة فيها دلوقتي ${fmtInt(existing)} حجز.` : '';
 }
 const drop = $('#iDrop');
 ['dragover','dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('on'); }));
@@ -2894,21 +2899,24 @@ async function readFile(f){
   const show = COLS.filter(c => ['citizen', 'national_id', 'booking_code', 'transferred_amount', 'down_payment', 'request_type', 'operation_number', 'status'].includes(c.k));
   $('#iPrev').innerHTML = `<thead><tr><th>م</th>${show.map(c => `<th>${esc(label(c))}</th>`).join('')}</tr></thead><tbody>${recs.slice(0, 5).map(o => `<tr><td>${o.row_no}</td>${show.map(c => `<td>${esc(c.t === 'num' ? fmt(o[c.k]) : o[c.k])}</td>`).join('')}</tr>`).join('')}</tbody>`;
   const w = [];
-  if (missing.length) w.push('أعمدة مش موجودة في الملف (هتتسجل فاضية): ' + missing.join('، '));
+  if (missing.length && !iAdd()) w.push('أعمدة مش موجودة في الملف (هتتسجل فاضية): ' + missing.join('، '));
   if (badNum.length) w.push(`${fmtInt(badNum.length)} خانة مبلغ/مساحة مش رقم (هتتسجل فاضية) — أول صفوف: ${badNum.slice(0, 5).join('، ')}`);
   if (badDate.length) w.push(`${fmtInt(badDate.length)} تاريخ مش مفهوم (هيتسجل فاضي): ${badDate.slice(0, 5).map(esc).join(' | ')}`);
   if (dupOps.length) w.push(`${fmtInt(dupOps.length)} رقم عملية متكرر جوه الملف نفسه: ${dupOps.slice(0, 5).map(esc).join('، ')}`);
   $('#iWarn').hidden = !w.length; $('#iWarn').innerHTML = w.join('<br>');
   await showCurrent();
-  $('#iConfirm').hidden = !existing;
+  $('#iConfirm').hidden = !existing || iAdd();
   $('#iConfirmText').textContent = `هيتمسح الـ ${fmtInt(existing)} حجز الموجودين، بكل التعديلات اللي اتعملت فيهم، ومش هيرجعوا. لو محتاجهم نزّل Excel من تاب المتابعة الأول.`;
   $('#iConfirmIn').value = '';
   checkGo();
   $('#iCfg').hidden = false;
 }
-function checkGo(){ $('#iGo').disabled = !parsed?.recs.length || (existing > 0 && $('#iConfirmIn').value.trim() !== 'مسح'); }
+const iAdd = () => (document.querySelector('input[name="iMode"]:checked')?.value || 'add') === 'add';
+function checkGo(){ $('#iGo').disabled = !parsed?.recs.length || (!iAdd() && existing > 0 && $('#iConfirmIn').value.trim() !== 'مسح'); $('#iGo').textContent = iAdd() ? 'ضيف الحجوزات الجديدة' : 'استيراد (هيمسح الموجود)'; $('#iLimRow').hidden = !iAdd(); }
+document.querySelectorAll('input[name="iMode"]').forEach(r => r.addEventListener('change', () => { $('#iConfirm').hidden = !existing || iAdd(); checkGo(); }));
 $('#iConfirmIn').addEventListener('input', checkGo);
 $('#iGo').addEventListener('click', async () => {
+  if (iAdd()) return importAdd();
   const recs = parsed.recs;
   $('#iGo').disabled = true; $('#iBarWrap').hidden = false; $('#iBar').style.width = '0';
   const step = t => $('#iProg').textContent = t;
@@ -2928,6 +2936,33 @@ $('#iGo').addEventListener('click', async () => {
   } catch (e) { step('حصل خطأ: ' + e.message + ' — جرّب الاستيراد تاني.'); $('#iGo').disabled = false; await showCurrent(); }
 });
 
+/* ➕ إضافة حجوزات جديدة من غير مسح: بيانات الحاجز بس، والسيرفر بيعدّي أي كود موجود ويكمّل رقم «م» */
+async function importAdd(){
+  const lim = Math.max(0, parseInt($('#iLim').value, 10) || 0);
+  const G2 = ['citizen', 'national_id', 'email', 'phone', 'booking_code', 'project', 'area_status', 'plot_no', 'area', 'total_price', 'status'];
+  const recs = parsed.recs.filter(o => o.booking_code).map(o => Object.fromEntries(G2.map(k => [k, o[k] ?? null])));
+  const todo = lim ? recs.slice(0, lim) : recs;
+  if (!todo.length) { toast('مفيش حجوزات بكود حجز في الملف'); return; }
+  const ok = await ask('➕ ضيف حجوزات جديدة', `<p style="margin:0">هيضيف لحد <b>${fmtInt(todo.length)}</b> حجز${lim ? ` (تجربة: أول ${fmtInt(lim)})` : ''} — بيانات الحاجز بس.</p><p class="mute" style="margin:6px 0 0">الحجوزات الموجودة مش هتتلمس، وأي كود حجز موجود قبل كده هيتعدّى.</p>`, [{ t: 'ضيف', v: 'go' }, { t: 'إلغاء', v: 'no', cls: 'sec' }]);
+  if (ok !== 'go') return;
+  $('#iGo').disabled = true; $('#iBarWrap').hidden = false; $('#iBar').style.width = '0';
+  const step = t => $('#iProg').textContent = t;
+  let added = 0, skipped = 0, first = null;
+  try {
+    const B = 1000;
+    for (let i = 0; i < todo.length; i += B) {
+      const { data, error } = await sb.rpc('bk_bulk_insert', { p: todo.slice(i, i + B) });
+      if (error) throw error;
+      added += data.added || 0; skipped += data.skipped || 0; if (first == null && data.added) first = data.from_row;
+      const done = Math.min(todo.length, i + B);
+      $('#iBar').style.width = (done / todo.length * 100) + '%';
+      step(`اتضاف ${fmtInt(added)} — اتعدّى ${fmtInt(skipped)} (موجودين قبل كده) — ${fmtInt(done)} من ${fmtInt(todo.length)}`);
+    }
+    step(`تمام — اتضاف ${fmtInt(added)} حجز${first ? ` (من م ${fmtInt(first)})` : ''}، واتعدّى ${fmtInt(skipped)} موجودين قبل كده.`);
+    toast(`✓ اتضاف ${fmtInt(added)} حجز`); await showCurrent(); fillFilters(); runSearch();
+  } catch (e) { step(`حصل خطأ بعد ما اتضاف ${fmtInt(added)}: ${e.message} — لو جرّبت تاني، الموجود هيتعدّى لوحده.`); }
+  $('#iGo').disabled = false;
+}
 /* ===== المستخدمين والصلاحيات (للأدمن) ===== */
 const MB_COLORS = ['#1f5f5b', '#e0491b', '#0f9ed5', '#6a4c93'];
 let mailboxes = [], users = [];
