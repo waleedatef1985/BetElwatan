@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 31-12 بيانات الحاجز: الفاضي يتملي</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 31-12 بيانات الحاجز ثابتة</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -2123,7 +2123,8 @@ async function dataUpload(file){
       const seenT = new Set(); let n = 0;
       for (const tt of toTuples) { const key = JSON.stringify(Object.entries(tt).sort()); if (seenT.has(key)) continue; seenT.add(key); n++; if (n > 10) break; for (const [k, v] of Object.entries(tt)) put(COLS.find(c => c.k === (n === 1 ? k : `${k}_${n}`)), v); }
       const ch = [];
-      for (const [k, v] of Object.entries(set)) { const c = COLS.find(x => x.k === k); if (same(c, b[k], v)) continue; ch.push({ k, v, old: b[k], c }); }
+      /* بيانات الحاجز المليانة ثابتة: رفع الملفات مبيغيّرهاش أبداً (الفاضي بس بيتملا) */
+      for (const [k, v] of Object.entries(set)) { const c = COLS.find(x => x.k === k); if (same(c, b[k], v)) continue; if (c?.g === 2 && !(b[k] == null || String(b[k]).trim() === '')) continue; ch.push({ k, v, old: b[k], c }); }
       plan.push({ b, rows, ch });
     }
     const fresh = p => p.ch.filter(x => x.old == null || x.old === ''), diff = p => p.ch.filter(x => !(x.old == null || x.old === ''));
