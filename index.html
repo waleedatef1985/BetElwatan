@@ -71,7 +71,7 @@ main.wrap,header.top .wrap{max-width:1500px}
 <section id="booting" class="center"><div style="text-align:center;padding:40px"><div class="spin" aria-hidden="true"></div><p id="bootMsg" style="font-size:18px;font-weight:700;margin:14px 0 6px">بيفتح المنظومة…</p><p id="bootHint" class="mute" hidden>السيرفر بطيء دلوقتي. استنى شوية أو <a href="#" onclick="location.reload();return false">حدّث الصفحة</a>.</p></div></section>
 <section id="login" class="center" hidden>
   <form class="card auth" id="loginForm">
-    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 30-12 ابعت بأرقام م</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
+    <div class="lband"><img class="logo r" data-logo="LOGO_RIGHT" alt="وزارة الإسكان والمرافق والمجتمعات العمرانية"><div class="ttl"><p class="pname">مشروع بيت الوطن <span id="appVer" style="font-size:11px;opacity:.6">نسخة 31-12 من غير كتابة تلقائية للمبلغ</span></p><h1>BET WATAN</h1></div><img class="logo l" data-logo="LOGO_LEFT" alt="هيئة المجتمعات العمرانية الجديدة"></div>
     <label><span id="luLabel">اسم المستخدم</span><input type="text" id="lu" name="username" dir="ltr" autocomplete="username" required></label>
     <label>كلمة السر<input type="password" id="lp" name="password" dir="ltr" autocomplete="current-password" required></label>
     <label class="rem"><input type="checkbox" id="lRem" checked> افتكرني على الجهاز ده (ما تطلبش الدخول تاني)</label>
@@ -4207,14 +4207,7 @@ async function trLookup(){
   sum = Math.round(sum * 100) / 100;
   const p10 = typeof p10Sum === 'function' ? Math.round(p10Sum() * 100) / 100 : 0;
   const all0 = Math.round((sum + p10) * 100) / 100;
-  /* الإجمالي بيتكتب لوحده في «المبلغ المحول» فوق و«المبلغ المحول له» تحت — بس لما كل التحويلات تتلاقي في البنك */
-  if (found && found === want.length) {
-    const numOf = el => Number(String(el?.value || '').replace(/,/g, '')) || 0;
-    const oneTo = document.querySelector('.tob[data-m="to"][data-n="2"]')?.hidden !== false;
-    [$('#f_transferred_amount'), oneTo ? $('#f_to_amount') : null].forEach(el => {
-      if (el && !el.disabled && !el.readOnly && Math.abs(numOf(el) - all0) >= 0.01) { el.value = fmt(all0); el.dispatchEvent(new Event('input', { bubbles: true })); }
-    });
-  }
+  /* الإجمالي مش بيتكتب لوحده في أي خانة — بيتكتب في «المبلغ المحول» بس لما تدوس «حطه في المبلغ المحول» */
   const trv = Number(String($('#f_transferred_amount')?.value || '').replace(/,/g, '')) || 0, all = all0, diff = Math.round((trv - all) * 100) / 100;
   const cmp = trv ? ` &nbsp;|&nbsp; المبلغ المحول في الحجز: <b>${fmt(trv)}</b> &nbsp;|&nbsp; ${Math.abs(diff) < 0.01 ? '<b style="color:#1f7a3a">مطابق ✓</b>' : `الفرق: <b style="color:#b42318">${fmt(diff)}</b>`}` : '';
   if (tot) tot.innerHTML = `إجمالي التحويلات المختارة (من كشوف البنك بعد الخصم): <b>${fmt(sum)}</b>${p10 ? ` + المرحلة العاشرة <b>${fmt(p10)}</b> = <b>${fmt(all)}</b>` : ''}${cmp}<br><span class="mute">${found} من ${want.length} تحويل لقيتهم في البنك</span>`;
